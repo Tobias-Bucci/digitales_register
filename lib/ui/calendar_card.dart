@@ -36,6 +36,7 @@ typedef SubmissionCallback = void Function(LessonContentSubmission submission);
 
 class CalendarCard extends StatelessWidget {
   final CalendarHour hour;
+  final String? subjectNick;
   final SubjectTheme theme;
   final bool selected;
   final SubmissionCallback onOpenFile;
@@ -44,6 +45,7 @@ class CalendarCard extends StatelessWidget {
   const CalendarCard({
     super.key,
     required this.hour,
+    required this.subjectNick,
     required this.theme,
     required this.selected,
     required this.onOpenFile,
@@ -60,7 +62,8 @@ class CalendarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizedSubject = context.l10n.translateSubjectName(hour.subject);
+    final localizedSubject = subjectNick ??
+        context.l10n.translateSubjectName(hour.subject);
     final l10n = context.l10n;
     final newDesign = ResponsiveNavigationScope.isActive(context);
     final contentRows = <Widget>[];
