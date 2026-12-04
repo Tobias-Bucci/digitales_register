@@ -19,8 +19,8 @@ import 'package:built_collection/built_collection.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/container/days_container.dart';
 import 'package:dr/data.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/ui/calendar_card.dart';
-import 'package:dr/ui/dashboard_event_banner.dart';
 import 'package:dr/utc_date_time.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,6 +131,8 @@ void main() {
             b.loginState
               ..loggedIn = true
               ..username = 'anna';
+            // Without abbreviations of the user's own: the default letters.
+            b.settingsState.subjectNicks.clear();
             b.noInternet = true;
           }),
           newDesign: true,

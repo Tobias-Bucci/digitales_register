@@ -15,16 +15,17 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
+import 'package:built_collection/built_collection.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/container/grades_page_container.dart';
 import 'package:dr/container/sorted_grades_container.dart';
 import 'package:dr/data.dart';
 import 'package:dr/i18n/app_localizations.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/theme/app_palette.dart';
 import 'package:dr/ui/animated_linear_progress_indicator.dart';
 import 'package:dr/ui/compact_day_list.dart' show compactRowHeight;
 import 'package:dr/ui/dashboard_app_header.dart';
-import 'package:dr/ui/dashboard_event_banner.dart' show subjectLetters;
 import 'package:dr/ui/favorite_subject_filter.dart';
 import 'package:dr/ui/glass_page.dart';
 import 'package:dr/ui/glass_surface.dart';
@@ -234,6 +235,7 @@ class _GradesSubjectListState extends State<GradesSubjectList> {
                     colorGrades: widget.colorGrades,
                     competenceStarsScale: _vm.competenceStarsScale,
                     subjectTheme: _vm.subjectThemes[subject.name],
+                    subjectNicks: _vm.subjectNicks,
                     expanded: _expandedSubjectKey == _subjectKey(subject),
                     onExpansionChanged: (value) => _setExpanded(subject, value),
                   ),
@@ -269,6 +271,7 @@ class GradeSubjectEntry extends StatefulWidget {
     required this.colorGrades,
     required this.competenceStarsScale,
     required this.subjectTheme,
+    required this.subjectNicks,
     required this.expanded,
     required this.onExpansionChanged,
   });
@@ -279,6 +282,9 @@ class GradeSubjectEntry extends StatefulWidget {
   final bool ignoredForAverage, colorGrades, expanded;
   final int? competenceStarsScale;
   final SubjectTheme? subjectTheme;
+
+  /// The user's own subject abbreviations, see [subjectAbbreviation].
+  final BuiltMap<String, String> subjectNicks;
   final ValueChanged<bool> onExpansionChanged;
 
   @override
@@ -353,6 +359,7 @@ class _GradeSubjectEntryState extends State<GradeSubjectEntry>
                 ignoredForAverage: widget.ignoredForAverage,
                 colorGrades: widget.colorGrades,
                 subjectTheme: widget.subjectTheme,
+                subjectNicks: widget.subjectNicks,
                 expanded: widget.expanded,
                 // Without a connection, there is nothing to open it with.
                 onTap: widget.noInternet && entries == null
@@ -393,6 +400,7 @@ class _SubjectHeader extends StatelessWidget {
     required this.ignoredForAverage,
     required this.colorGrades,
     required this.subjectTheme,
+    required this.subjectNicks,
     required this.expanded,
     required this.onTap,
   });
@@ -401,6 +409,7 @@ class _SubjectHeader extends StatelessWidget {
   final Semester semester;
   final bool ignoredForAverage, colorGrades, expanded;
   final SubjectTheme? subjectTheme;
+  final BuiltMap<String, String> subjectNicks;
   final VoidCallback? onTap;
 
   @override
@@ -450,7 +459,11 @@ class _SubjectHeader extends StatelessWidget {
               padding: const EdgeInsets.only(left: 8, right: 8),
               child: Row(
                 children: [
-                  _SubjectMark(name: name, subjectTheme: subjectTheme),
+                  _SubjectMark(
+                    letters: subjectAbbreviation(subject.name, subjectNicks,
+                        displayName: name),
+                    subjectTheme: subjectTheme,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text.rich(
@@ -519,9 +532,9 @@ class _SubjectHeader extends StatelessWidget {
 /// The letter of a subject on its colour. The letter itself stays in the colour
 /// of text: the colours of subjects only reach the contrast of a shape.
 class _SubjectMark extends StatelessWidget {
-  const _SubjectMark({required this.name, required this.subjectTheme});
+  const _SubjectMark({required this.letters, required this.subjectTheme});
 
-  final String name;
+  final String letters;
   final SubjectTheme? subjectTheme;
 
   @override
@@ -545,7 +558,7 @@ class _SubjectMark extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                subjectLetters(name),
+                letters,
                 maxLines: 1,
                 softWrap: false,
                 textScaler: TextScaler.noScaling,

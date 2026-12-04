@@ -23,6 +23,7 @@ import 'package:dr/container/calendar_week_container.dart';
 import 'package:dr/data.dart';
 import 'package:dr/i18n/app_localizations.dart';
 import 'package:dr/main.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/theme/app_palette.dart';
 import 'package:dr/ui/glass_page.dart';
 import 'package:dr/ui/glass_surface.dart';
@@ -624,7 +625,8 @@ class HourWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      subjectNicks[hour.subject.toLowerCase()] ??
+                      // The whole name where there is no abbreviation (#184).
+                      customSubjectNick(subjectNicks, hour.subject) ??
                           context.l10n.translateSubjectName(hour.subject),
                       maxLines: 1,
                       softWrap: false,
@@ -1260,7 +1262,7 @@ class _GlassHour extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final subject = subjectNicks[hour.subject.toLowerCase()] ??
+    final subject = customSubjectNick(subjectNicks, hour.subject) ??
         context.l10n.translateSubjectName(hour.subject);
     final teachers = [for (final teacher in hour.teachers) teacher.lastName];
     final subjectStyle = _subjectStyle(theme);

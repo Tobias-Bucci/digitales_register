@@ -129,6 +129,9 @@ abstract class DaysViewModel
   String? get schoolName;
   BuiltMap<String, SubjectTheme> get subjectThemes;
 
+  /// The user's own subject abbreviations, see `subjectAbbreviation` (#184).
+  BuiltMap<String, String> get subjectNicks;
+
   BuiltList<Day> get days;
   BuiltList<Day> get schoolTimelineDays;
   BuiltList<CalendarDay> get schoolTimelineCalendarDays;
@@ -167,7 +170,8 @@ abstract class DaysViewModel
         ..colorTestsInRed = state.settingsState.dashboardColorTestsInRed
         ..legacyDesign = state.settingsState.legacyDesign
         ..schoolName = schoolNameForUrl(state.url) ?? _hostOf(state.url)
-        ..subjectThemes = state.settingsState.subjectThemes.toBuilder(),
+        ..subjectThemes = state.settingsState.subjectThemes.toBuilder()
+        ..subjectNicks = state.settingsState.subjectNicks.toBuilder(),
     );
   }
 }

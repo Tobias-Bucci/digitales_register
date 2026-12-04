@@ -22,9 +22,9 @@ import 'package:dr/app_clock.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/data.dart';
 import 'package:dr/reminders/local_reminder_assessments.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/ui/calendar.dart';
 import 'package:dr/utc_date_time.dart';
-import 'package:dr/util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_built_redux/flutter_built_redux.dart';
 
@@ -84,9 +84,10 @@ class CalendarViewModel {
       showSubstituteBar: state.settingsState.showCalendarSubstituteBar,
       showEditNicksBar: currentDays.any(
             (day) => day.hours.any(
-              (hour) => !state.settingsState.subjectNicks.entries.any(
-                (entry) => equalsIgnoreCase(entry.key, hour.subject),
-              ),
+              (hour) =>
+                  customSubjectNick(
+                      state.settingsState.subjectNicks, hour.subject) ==
+                  null,
             ),
           ) &&
           state.settingsState.showCalendarNicksBar,

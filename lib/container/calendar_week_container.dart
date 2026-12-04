@@ -92,15 +92,7 @@ abstract class CalendarWeekViewModel
         ..days = ListBuilder(
           calendarDaysForWeekWithLocalReminderAssessments(state, monday),
         )
-        // converting all keys (subject names) to lower case to make accessing cheaper
-        ..subjectNicks = MapBuilder(
-          state.settingsState.subjectNicks.toMap().map(
-                (key, value) => MapEntry(
-                  key.toLowerCase(),
-                  value,
-                ),
-              ),
-        )
+        ..subjectNicks = state.settingsState.subjectNicks.toBuilder()
         ..noInternet = state.noInternet
         ..selection = state.calendarState.selection?.toBuilder()
         ..colorBackground = state.settingsState.calendarColorBackground

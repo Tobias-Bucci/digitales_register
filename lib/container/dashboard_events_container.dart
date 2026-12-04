@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
+import 'package:built_collection/built_collection.dart';
 import 'package:dr/actions/app_actions.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/dashboard_events.dart';
@@ -38,6 +39,9 @@ class _EventSource {
   /// Grade banners are coloured unless the user has turned grade colours off.
   bool get colorGrades => !state.settingsState.gradeColorsTurnedOff;
 
+  /// The banners abbreviate subjects the way the user named them (#184).
+  BuiltMap<String, String> get subjectNicks => state.settingsState.subjectNicks;
+
   @override
   bool operator ==(Object other) =>
       other is _EventSource &&
@@ -45,6 +49,7 @@ class _EventSource {
       other._grades == _grades &&
       other._dashboard.allDays == _dashboard.allDays &&
       other.colorGrades == colorGrades &&
+      other.subjectNicks == subjectNicks &&
       other.state.noInternet == state.noInternet;
 
   @override
@@ -53,6 +58,7 @@ class _EventSource {
         _grades,
         _dashboard.allDays,
         colorGrades,
+        subjectNicks,
         state.noInternet,
       );
 }
@@ -117,6 +123,7 @@ class DashboardEventsContainer extends StatelessWidget {
           return EventBannerStack(
             events: events,
             colorGrades: source.colorGrades,
+            subjectNicks: source.subjectNicks,
             canDismiss: !offline,
             onOpen: (event) => _open(actions, event, offline),
             onDismiss: (event) => markDashboardEventSeen(actions, event),
@@ -131,6 +138,7 @@ class DashboardEventsContainer extends StatelessWidget {
                   return EventListSheet(
                     events: events,
                     colorGrades: source.colorGrades,
+                    subjectNicks: source.subjectNicks,
                     canDismiss: !source.state.noInternet,
                     onOpen: (event) {
                       close();

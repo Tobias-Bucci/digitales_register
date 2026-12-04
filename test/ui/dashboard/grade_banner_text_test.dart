@@ -221,9 +221,10 @@ void main() {
     ]) {
       for (final scale in [1.0, 2.0]) {
         for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {
+          // The built-in abbreviations of the settings apply (#184).
           for (final (title, subject, kind, grade, hundredths) in [
-            (_eight, 'Ma', 'Schularbeit', '8', 800),
-            (_four, 'La', 'Test', '4', 400),
+            (_eight, 'Mat', 'Schularbeit', '8', 800),
+            (_four, 'Lat', 'Test', '4', 400),
           ]) {
             testWidgets('$grade, $layout, text at $scale, ${themeMode.name}',
                 (tester) async {

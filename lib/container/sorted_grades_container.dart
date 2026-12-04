@@ -72,6 +72,9 @@ abstract class SortedGradesViewModel
   bool get noInternet;
   BuiltMap<String, SubjectTheme> get subjectThemes;
 
+  /// The user's own subject abbreviations, see `subjectAbbreviation` (#184).
+  BuiltMap<String, String> get subjectNicks;
+
   factory SortedGradesViewModel(
           [void Function(SortedGradesViewModelBuilder)? updates]) =
       _$SortedGradesViewModel;
@@ -89,6 +92,7 @@ abstract class SortedGradesViewModel
         ..noInternet = state.noInternet
         ..favoriteSubjects = state.settingsState.favoriteSubjects.toBuilder()
         ..subjectThemes = state.settingsState.subjectThemes.toBuilder()
+        ..subjectNicks = state.settingsState.subjectNicks.toBuilder()
         ..ignoredSubjectsForAverage =
             state.settingsState.ignoreForGradesAverage.toBuilder(),
     );

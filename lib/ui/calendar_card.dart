@@ -16,15 +16,16 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
+import 'package:built_collection/built_collection.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/data.dart';
 import 'package:dr/external_links.dart';
 import 'package:dr/i18n/app_localizations.dart';
 import 'package:dr/main.dart';
 import 'package:dr/reminders/local_reminder_assessments.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/theme/app_palette.dart';
 import 'package:dr/ui/animated_linear_progress_indicator.dart';
-import 'package:dr/ui/dashboard_event_banner.dart' show subjectLetters;
 import 'package:dr/ui/glass_surface.dart';
 import 'package:dr/ui/linkified_text.dart';
 import 'package:dr/utc_date_time.dart';
@@ -36,8 +37,10 @@ typedef SubmissionCallback = void Function(LessonContentSubmission submission);
 
 class CalendarCard extends StatelessWidget {
   final CalendarHour hour;
-  final String? subjectNick;
   final SubjectTheme theme;
+
+  /// The user's own subject abbreviations, see [subjectAbbreviation].
+  final BuiltMap<String, String> subjectNicks;
   final bool selected;
   final SubmissionCallback onOpenFile;
   final bool noInternet;
@@ -45,8 +48,8 @@ class CalendarCard extends StatelessWidget {
   const CalendarCard({
     super.key,
     required this.hour,
-    required this.subjectNick,
     required this.theme,
+    required this.subjectNicks,
     required this.selected,
     required this.onOpenFile,
     required this.noInternet,
@@ -62,7 +65,8 @@ class CalendarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizedSubject = subjectNick ??
+    // The lesson goes by the user's own abbreviation, if there is one (#185).
+    final localizedSubject = customSubjectNick(subjectNicks, hour.subject) ??
         context.l10n.translateSubjectName(hour.subject);
     final l10n = context.l10n;
     final newDesign = ResponsiveNavigationScope.isActive(context);
@@ -179,6 +183,8 @@ class CalendarCard extends StatelessWidget {
       return _GlassCalendarCard(
         hour: hour,
         subject: localizedSubject,
+        abbreviation: subjectAbbreviation(hour.subject, subjectNicks,
+            displayName: localizedSubject),
         color: Color(theme.color),
         selected: selected,
         rows: [if (timeRow != null) timeRow, ...contentRows],
@@ -205,7 +211,8 @@ class CalendarCard extends StatelessWidget {
             Row(
               children: [
                 CircledLetter(
-                  letter: subjectLetters(localizedSubject),
+                  letter: subjectAbbreviation(hour.subject, subjectNicks,
+                      displayName: localizedSubject),
                   color: Color(theme.color),
                 ),
                 const SizedBox(width: 8),
@@ -515,6 +522,7 @@ class _GlassCalendarCard extends StatelessWidget {
   const _GlassCalendarCard({
     required this.hour,
     required this.subject,
+    required this.abbreviation,
     required this.color,
     required this.selected,
     required this.rows,
@@ -522,6 +530,9 @@ class _GlassCalendarCard extends StatelessWidget {
 
   final CalendarHour hour;
   final String subject;
+
+  /// The short name in the circle, see [subjectAbbreviation].
+  final String abbreviation;
   final Color color;
   final bool selected;
   final List<Widget> rows;
@@ -554,12 +565,22 @@ class _GlassCalendarCard extends StatelessWidget {
                         color: color,
                         shape: BoxShape.circle,
                       ),
-                      child: Center(
-                        child: Text(
-                          subject.characters.first,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppPalette.onSubjectColor(color),
-                            fontWeight: FontWeight.w700,
+                      // A longer abbreviation shrinks to stay inside the
+                      // circle, also at large text sizes.
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              abbreviation,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: AppPalette.onSubjectColor(color),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                       ),

@@ -16,6 +16,7 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
+import 'package:built_collection/built_collection.dart';
 import 'package:dr/actions/app_actions.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/data.dart';
@@ -42,8 +43,8 @@ class CalendarCardContainer extends StatelessWidget {
         if (state == null) return const SizedBox.shrink();
         return CalendarCard(
           hour: state.hour,
-          subjectNick: state.subjectNick,
           theme: state.theme,
+          subjectNicks: state.subjectNicks,
           selected: state.selected,
           onOpenFile: actions.calendarActions.onOpenFile.call,
           noInternet: state.noInternet,
@@ -59,11 +60,6 @@ class CalendarCardContainer extends StatelessWidget {
           return null;
         }
         final CalendarHour hour = mergedDay.hours[hourIndex];
-        final subjectNick = state.settingsState.subjectNicks.entries
-            .where((entry) =>
-                entry.key.toLowerCase() == hour.subject.toLowerCase())
-            .map((entry) => entry.value)
-            .firstOrNull;
         final theme = state.settingsState.subjectThemes[hour.subject] ??
             SubjectTheme(
               (SubjectThemeBuilder b) => b
@@ -72,8 +68,8 @@ class CalendarCardContainer extends StatelessWidget {
             );
         return CalendarCardViewModel(
           hour: hour,
-          subjectNick: subjectNick,
           theme: theme,
+          subjectNicks: state.settingsState.subjectNicks,
           selected: state.calendarState.selection?.date == day &&
               state.calendarState.selection?.hour == hour.fromHour,
           noInternet: state.noInternet,
@@ -85,16 +81,16 @@ class CalendarCardContainer extends StatelessWidget {
 
 class CalendarCardViewModel {
   final CalendarHour hour;
-  final String? subjectNick;
   final SubjectTheme theme;
+  final BuiltMap<String, String> subjectNicks;
   final bool selected;
   final bool noInternet;
 
   const CalendarCardViewModel({
     required this.noInternet,
     required this.hour,
-    required this.subjectNick,
     required this.theme,
+    required this.subjectNicks,
     required this.selected,
   });
 
@@ -103,12 +99,13 @@ class CalendarCardViewModel {
     return identical(this, other) ||
         other is CalendarCardViewModel &&
             other.hour == hour &&
-            other.subjectNick == subjectNick &&
             other.theme == theme &&
+            other.subjectNicks == subjectNicks &&
             other.selected == selected &&
             other.noInternet == noInternet;
   }
 
   @override
-  int get hashCode => Object.hash(hour, subjectNick, theme, selected, noInternet);
+  int get hashCode =>
+      Object.hash(hour, theme, subjectNicks, selected, noInternet);
 }

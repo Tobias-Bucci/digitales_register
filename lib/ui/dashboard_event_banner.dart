@@ -15,9 +15,11 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
+import 'package:built_collection/built_collection.dart';
 import 'package:dr/dashboard_events.dart';
 import 'package:dr/grades/grade_category.dart';
 import 'package:dr/i18n/app_localizations.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/theme/app_palette.dart';
 import 'package:dr/ui/glass_surface.dart';
 import 'package:dr/util.dart';
@@ -89,22 +91,6 @@ EventBannerColors eventBannerColors(
   };
 }
 
-final RegExp _letter = RegExp(r'\p{L}', unicode: true);
-
-/// The first two letters of a subject for its mark: "Ma" for "Mathematik" and
-/// "Mu" for "Musik", so that subjects with the same initial stay apart (#181).
-///
-/// Counts characters as the reader sees them (grapheme clusters), so an
-/// umlaut is never cut apart. A name of one letter, or whose second character
-/// is not a letter, as in "E-Technik", keeps only its first: "E".
-String subjectLetters(String subject) {
-  final characters = subject.trim().characters.take(2).toList();
-  if (characters.isEmpty) return '';
-  final first = characters.first.toUpperCase();
-  if (characters.length < 2 || !_letter.hasMatch(characters[1])) return first;
-  return '$first${characters[1].toLowerCase()}';
-}
-
 /// [percent] in the notation of the language, such as "82,5 %" in German.
 String formatPercent(AppLocalizations l10n, double percent) {
   final format = NumberFormat.percentPattern(l10n.locale.toLanguageTag())
@@ -112,7 +98,11 @@ String formatPercent(AppLocalizations l10n, double percent) {
   return format.format(percent / 100);
 }
 
-String _eventTitle(AppLocalizations l10n, DashboardEvent event) {
+String _eventTitle(
+  AppLocalizations l10n,
+  DashboardEvent event,
+  BuiltMap<String, String> subjectNicks,
+) {
   final title = l10n.text(switch (event.kind) {
     DashboardEventKind.grade => 'dashboard.banner.grade',
     DashboardEventKind.message => 'dashboard.banner.message',
@@ -122,7 +112,9 @@ String _eventTitle(AppLocalizations l10n, DashboardEvent event) {
   });
   final subject = event.subject;
   if (subject == null || subject.isEmpty) return title;
-  return '$title • ${subjectLetters(l10n.translateSubjectName(subject))}';
+  final abbreviation = subjectAbbreviation(subject, subjectNicks,
+      displayName: l10n.translateSubjectName(subject));
+  return '$title • $abbreviation';
 }
 
 IconData _eventIcon(DashboardEventKind kind) => switch (kind) {
@@ -159,6 +151,7 @@ class EventBanner extends StatelessWidget {
     super.key,
     required this.event,
     required this.colorGrades,
+    required this.subjectNicks,
     required this.onOpen,
     this.onDismiss,
     this.moreCount = 0,
@@ -167,6 +160,9 @@ class EventBanner extends StatelessWidget {
 
   final DashboardEvent event;
   final bool colorGrades;
+
+  /// The user's own subject abbreviations, see [subjectAbbreviation].
+  final BuiltMap<String, String> subjectNicks;
   final VoidCallback onOpen;
 
   /// Null while dismissing is not possible, as offline.
@@ -183,7 +179,7 @@ class EventBanner extends StatelessWidget {
     final colors =
         eventBannerColors(theme.colorScheme, event, colorGrades: colorGrades);
     final foreground = colors.foreground;
-    final title = _eventTitle(l10n, event);
+    final title = _eventTitle(l10n, event, subjectNicks);
     final facts = _eventFacts(l10n, event);
     final subject = event.subject;
     final grade = event.gradeText;
@@ -484,6 +480,7 @@ class EventBannerStack extends StatefulWidget {
     super.key,
     required this.events,
     required this.colorGrades,
+    required this.subjectNicks,
     required this.onOpen,
     required this.onDismiss,
     required this.onShowAll,
@@ -492,6 +489,7 @@ class EventBannerStack extends StatefulWidget {
 
   final List<DashboardEvent> events;
   final bool colorGrades;
+  final BuiltMap<String, String> subjectNicks;
   final bool canDismiss;
   final ValueChanged<DashboardEvent> onOpen, onDismiss;
   final VoidCallback onShowAll;
@@ -547,6 +545,7 @@ class _EventBannerStackState extends State<EventBannerStack> {
                 child: EventBanner(
                   event: first,
                   colorGrades: widget.colorGrades,
+                  subjectNicks: widget.subjectNicks,
                   onOpen: () => widget.onOpen(first),
                   onDismiss: widget.canDismiss ? () => _dismiss(first) : null,
                   moreCount: more,
@@ -564,6 +563,7 @@ class EventListSheet extends StatelessWidget {
     super.key,
     required this.events,
     required this.colorGrades,
+    required this.subjectNicks,
     required this.canDismiss,
     required this.onOpen,
     required this.onDismiss,
@@ -572,6 +572,7 @@ class EventListSheet extends StatelessWidget {
 
   final List<DashboardEvent> events;
   final bool colorGrades, canDismiss;
+  final BuiltMap<String, String> subjectNicks;
   final ValueChanged<DashboardEvent> onOpen, onDismiss;
   final VoidCallback onDismissAll;
 
@@ -612,6 +613,7 @@ class EventListSheet extends StatelessWidget {
               child: EventBanner(
                 event: event,
                 colorGrades: colorGrades,
+                subjectNicks: subjectNicks,
                 onOpen: () => onOpen(event),
                 onDismiss: canDismiss ? () => onDismiss(event) : null,
               ),

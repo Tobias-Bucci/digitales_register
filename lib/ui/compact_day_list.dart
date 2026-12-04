@@ -24,9 +24,9 @@ import 'package:dr/container/days_container.dart'
 import 'package:dr/data.dart';
 import 'package:dr/i18n/app_localizations.dart';
 import 'package:dr/reminders/local_reminder_assessments.dart';
+import 'package:dr/subject_abbreviation.dart';
 import 'package:dr/theme/app_palette.dart';
 import 'package:dr/ui/committed_deleteable.dart';
-import 'package:dr/ui/dashboard_event_banner.dart';
 import 'package:dr/ui/days.dart';
 import 'package:dr/ui/glass_page.dart' show GlassPanel;
 import 'package:dr/ui/glass_surface.dart';
@@ -227,6 +227,7 @@ class CompactDayWidget extends StatelessWidget {
             colorBorder: colorBorders,
             colorTestsInRed: colorTestsInRed,
             subjectThemes: subjectThemes,
+            subjectNicks: vm.subjectNicks,
             noInternet: vm.noInternet,
             askWhenDelete: vm.askWhenDelete,
             onOpenAttachment: onOpenAttachment,
@@ -303,6 +304,7 @@ class CompactEntryRow extends StatelessWidget {
     required this.colorBorder,
     required this.colorTestsInRed,
     required this.subjectThemes,
+    required this.subjectNicks,
     required this.noInternet,
     required this.askWhenDelete,
     required this.onOpenAttachment,
@@ -319,6 +321,9 @@ class CompactEntryRow extends StatelessWidget {
   final BuiltList<String> allSubjects;
   final bool colorBorder, colorTestsInRed, noInternet, askWhenDelete;
   final BuiltMap<String, SubjectTheme> subjectThemes;
+
+  /// The user's own subject abbreviations, see [subjectAbbreviation].
+  final BuiltMap<String, String> subjectNicks;
   final AttachmentCallback onOpenAttachment;
 
   /// Stores the given checked state. Takes the value instead of flipping
@@ -373,6 +378,9 @@ class CompactEntryRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final label = displayedHomeworkLabel(item, allSubjects);
     final subject = label == null ? null : l10n.translateSubjectName(label);
+    final subjectShort = label == null
+        ? null
+        : subjectAbbreviation(label, subjectNicks, displayName: subject);
     final type = l10n.translateDashboardServerText(
         displayedHomeworkTitle(item, allSubjects));
     final title = l10n.translateDashboardServerText(
@@ -444,6 +452,7 @@ class CompactEntryRow extends StatelessWidget {
             delete: delete,
             palette: palette,
             subject: subject,
+            subjectShort: subjectShort,
             type: type,
             title: title,
             isNew: isNew,
@@ -460,6 +469,7 @@ class CompactEntryRow extends StatelessWidget {
     required Future<void> Function() delete,
     required _RowPalette palette,
     required String? subject,
+    required String? subjectShort,
     required String type,
     required String title,
     required bool isNew,
@@ -528,7 +538,7 @@ class CompactEntryRow extends StatelessWidget {
                             padding: const EdgeInsets.only(left: 14),
                             child: Row(
                               children: [
-                                if (subject != null)
+                                if (subjectShort != null)
                                   Container(
                                     key: ValueKey(
                                         'compact-row-subject-box-${item.id}'),
@@ -540,7 +550,7 @@ class CompactEntryRow extends StatelessWidget {
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,
                                       child: Text(
-                                        subjectLetters(subject),
+                                        subjectShort,
                                         key: ValueKey(
                                             'compact-row-subject-${item.id}'),
                                         maxLines: 1,
