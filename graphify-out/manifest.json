@@ -192,15 +192,15 @@
     "semantic_hash": "230daeeec799046e8ad315b41ec612b0"
   },
   "lib/container/calendar_card_container.dart": {
-    "mtime": 1795190747.7210176,
-    "seen": 1795806071.555549,
-    "ast_hash": "b83d6e6c5503dc39da54607fee26b717",
+    "mtime": 1796410791.1823492,
+    "seen": 1796410832.2400708,
+    "ast_hash": "eacdff8f00f3ce9cc41ee0121315493e",
     "semantic_hash": ""
   },
   "lib/container/calendar_container.dart": {
-    "mtime": 1794932474.9900105,
-    "seen": 1795806071.5555499,
-    "ast_hash": "88cefd21006421dd5571f856e14372ca",
+    "mtime": 1796410786.3590074,
+    "seen": 1796410832.2400742,
+    "ast_hash": "3775a5b08ef5f959cf9baf3d8d3d8d35",
     "semantic_hash": ""
   },
   "lib/container/calendar_detail_container.dart": {
@@ -216,9 +216,9 @@
     "semantic_hash": "83a9423c830c38846e6188ca0ad8538e"
   },
   "lib/container/calendar_week_container.dart": {
-    "mtime": 1794932474.991015,
-    "seen": 1795806071.5555525,
-    "ast_hash": "bb97553123c2e23384e982eee6547337",
+    "mtime": 1796410786.360008,
+    "seen": 1796410832.2400806,
+    "ast_hash": "2b4b132783bdef6e1c8e3f9adcff5635",
     "semantic_hash": ""
   },
   "lib/container/certificate_container.dart": {
@@ -246,9 +246,9 @@
     "semantic_hash": "e61a6b6e84373e7f4f397432620b6ebb"
   },
   "lib/container/dashboard_events_container.dart": {
-    "mtime": 1794086209.9164133,
-    "seen": 1795806071.5555568,
-    "ast_hash": "d61607536fce14c12f6465abc47f6c31",
+    "mtime": 1796410786.360008,
+    "seen": 1796410832.240136,
+    "ast_hash": "d951dafb8f3ecf1a86de9f501fe886dd",
     "semantic_hash": ""
   },
   "lib/container/dashboard_overview.dart": {
@@ -270,9 +270,9 @@
     "semantic_hash": "4a98889a5b67331695982f3817b97f02"
   },
   "lib/container/days_container.dart": {
-    "mtime": 1794932474.992014,
-    "seen": 1795806071.5555606,
-    "ast_hash": "0622c1c5c75779a7a8b49c2f35054b89",
+    "mtime": 1796410786.361,
+    "seen": 1796410832.2401438,
+    "ast_hash": "e8a84d059d1da75a79a1616a8e2d2c3b",
     "semantic_hash": ""
   },
   "lib/container/exam_calendar_container.dart": {
@@ -408,10 +408,10 @@
     "semantic_hash": "ada1a65da4f900247ba3e7ea5726a04e"
   },
   "lib/container/sorted_grades_container.dart": {
-    "mtime": 1792234076.139108,
-    "seen": 1795806071.5556,
-    "ast_hash": "0652b9c721b96c8bd8298fd6041b235a",
-    "semantic_hash": "0652b9c721b96c8bd8298fd6041b235a"
+    "mtime": 1796410786.361,
+    "seen": 1796410832.2401855,
+    "ast_hash": "4f601136d7c129c7fb4d987c129501ee",
+    "semantic_hash": ""
   },
   "lib/course_materials.dart": {
     "mtime": 1795110016.4603167,
@@ -516,8 +516,8 @@
     "semantic_hash": ""
   },
   "lib/i18n/app_localizations.dart": {
-    "mtime": 1796407280.6403787,
-    "seen": 1796407453.2900114,
+    "mtime": 1796409921.556563,
+    "seen": 1796409935.5893514,
     "ast_hash": "4dbaf2715b10829a2d7458e4284bd485",
     "semantic_hash": ""
   },
@@ -714,9 +714,9 @@
     "semantic_hash": "5f1be4ccc3a62aefbbe79b4fd1c16c2e"
   },
   "lib/reducer/dashboard.dart": {
-    "mtime": 1796407314.0373192,
-    "seen": 1796407453.2900858,
-    "ast_hash": "2abb117b45c509dac5a3bbd795619ec3",
+    "mtime": 1796409921.5575628,
+    "seen": 1796409935.5893915,
+    "ast_hash": "9ca1c9efc3608ade0fbc00623ff2f777",
     "semantic_hash": ""
   },
   "lib/reducer/grades.dart": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "lib/ui/app_navigation.dart": {
-    "mtime": 1795191161.015771,
-    "seen": 1795806071.5557158,
-    "ast_hash": "6675e118c8db7afef0f34b5bfc2c950b",
+    "mtime": 1796411101.0762374,
+    "seen": 1796411552.3054297,
+    "ast_hash": "2ef1b3d877c01330353ae8e074c1ebe8",
     "semantic_hash": ""
   },
   "lib/ui/app_popup_button.dart": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "lib/ui/calendar_card.dart": {
-    "mtime": 1795700704.4289653,
-    "seen": 1795806071.5557227,
-    "ast_hash": "2d35d74534a4ef4a79433c0a95244d64",
+    "mtime": 1796410797.7424126,
+    "seen": 1796410832.2404459,
+    "ast_hash": "aff3a1f752a8dd03cf4dcc10180b7712",
     "semantic_hash": ""
   },
   "lib/ui/calendar_detail.dart": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "lib/ui/calendar_week.dart": {
-    "mtime": 1795023105.8616016,
-    "seen": 1795806071.5557244,
-    "ast_hash": "a6dc19d78e791edeb33b8a74e7ab3172",
+    "mtime": 1796410786.3630075,
+    "seen": 1796410832.240449,
+    "ast_hash": "b929eaa05a71d89ea1e7eee8fd8abfcb",
     "semantic_hash": ""
   },
   "lib/ui/certificate.dart": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "lib/ui/compact_day_list.dart": {
-    "mtime": 1795700704.4299662,
-    "seen": 1795806071.555731,
-    "ast_hash": "3fd0d5148c5eaf13be53014abfe819ac",
+    "mtime": 1796412964.1836889,
+    "seen": 1796413077.328013,
+    "ast_hash": "4d9a79551166a5897fd66065b8de7fb8",
     "semantic_hash": ""
   },
   "lib/ui/controlled_text_builder.dart": {
@@ -1110,8 +1110,8 @@
     "semantic_hash": ""
   },
   "lib/ui/dashboard_app_header.dart": {
-    "mtime": 1796407280.641378,
-    "seen": 1796407453.2902372,
+    "mtime": 1796409921.5600746,
+    "seen": 1796409935.5894687,
     "ast_hash": "c5601b7f23d58bf8fa4fce5fae3e6eac",
     "semantic_hash": ""
   },
@@ -1140,15 +1140,15 @@
     "semantic_hash": "1725641d2d0a885be50b32d90a64e6e5"
   },
   "lib/ui/dashboard_event_banner.dart": {
-    "mtime": 1795700704.4299662,
-    "seen": 1795806071.5557394,
-    "ast_hash": "17388aadbd0c6d7d749f37e5570da50d",
+    "mtime": 1796410786.3650105,
+    "seen": 1796410832.2404819,
+    "ast_hash": "d16d1d145f15450d8ea7bcb9a95c42f8",
     "semantic_hash": ""
   },
   "lib/ui/days.dart": {
-    "mtime": 1796407409.7704616,
-    "seen": 1796407453.2902546,
-    "ast_hash": "633b731beb2c97c0a9308f4f814f7bf6",
+    "mtime": 1796412965.784479,
+    "seen": 1796413077.3280241,
+    "ast_hash": "c1a6f333d774a2f02ec48c9e5d620095",
     "semantic_hash": ""
   },
   "lib/ui/debug_page.dart": {
@@ -1302,9 +1302,9 @@
     "semantic_hash": ""
   },
   "lib/ui/grades_subject_list.dart": {
-    "mtime": 1795700704.4319663,
-    "seen": 1795806071.555765,
-    "ast_hash": "1ebfa695f3a487011a687be551cc2bea",
+    "mtime": 1796410786.3650105,
+    "seen": 1796410832.2405348,
+    "ast_hash": "22da057a07dd25533490e6ad49b819de",
     "semantic_hash": ""
   },
   "lib/ui/home_page_content.dart": {
@@ -2610,10 +2610,10 @@
     "semantic_hash": ""
   },
   "test/ui/calendar/calendar_test.dart": {
-    "mtime": 1794344043.1335616,
-    "seen": 1795806071.5559886,
-    "ast_hash": "f31c7fab9742a9f9019cef45475155db",
-    "semantic_hash": "f31c7fab9742a9f9019cef45475155db"
+    "mtime": 1796411070.009748,
+    "seen": 1796411552.3057854,
+    "ast_hash": "456b653661904f6ce3b63151b1e88831",
+    "semantic_hash": ""
   },
   "test/ui/calendar/calendar_view_switcher_test.dart": {
     "mtime": 1794432414.265756,
@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "test/ui/dashboard/new_design_test.dart": {
-    "mtime": 1796407592.076344,
-    "seen": 1796408455.544078,
-    "ast_hash": "856d7a5a110e96b59143f39986e85284",
+    "mtime": 1796413005.3237853,
+    "seen": 1796413077.3283217,
+    "ast_hash": "d66cfc9840e2e60b5a43f1565eaa91cd",
     "semantic_hash": ""
   },
   "test/ui/dashboard/school_countdown_overview_test.dart": {
@@ -2880,10 +2880,10 @@
     "semantic_hash": "0ff7941c391935d369fe92c9b80b39d6"
   },
   "test/ui/profile_avatar_test.dart": {
-    "mtime": 1794073984.7175906,
-    "seen": 1795806071.5560336,
-    "ast_hash": "09ed8de8ec0dba5ada185782d3a1d1cc",
-    "semantic_hash": "09ed8de8ec0dba5ada185782d3a1d1cc"
+    "mtime": 1796411121.5074182,
+    "seen": 1796411552.3058355,
+    "ast_hash": "fe3c37ee94308d53be215eb07c1c2128",
+    "semantic_hash": ""
   },
   "test/ui/profile_new_design_test.dart": {
     "mtime": 1794432545.9523327,
@@ -4020,9 +4020,9 @@
     "semantic_hash": ""
   },
   "test/ui/dashboard/grade_banner_text_test.dart": {
-    "mtime": 1795700704.4349668,
-    "seen": 1795806071.5560048,
-    "ast_hash": "355db02150589b5eb37bf671010bf5d5",
+    "mtime": 1796410786.3670087,
+    "seen": 1796410832.2410178,
+    "ast_hash": "43676581f62cbb30442b145f3c737f37",
     "semantic_hash": ""
   },
   "lib/school_search.dart": {
@@ -4122,21 +4122,33 @@
     "semantic_hash": ""
   },
   "test/ui/subject_letters_test.dart": {
-    "mtime": 1795700704.4389672,
-    "seen": 1795806071.556052,
-    "ast_hash": "525837b3c17700cd832d711fe28c4e5e",
+    "mtime": 1796410786.3690073,
+    "seen": 1796410832.2411165,
+    "ast_hash": "ced12af8c585a7657f09b9e9488f8954",
     "semantic_hash": ""
   },
   "lib/ui/new_entries_indicator.dart": {
-    "mtime": 1796407409.7719674,
-    "seen": 1796407453.290336,
-    "ast_hash": "7b53be47eff7ca88aa4f444a8f14a614",
+    "mtime": 1796409921.5610785,
+    "seen": 1796409935.589535,
+    "ast_hash": "052d304c6c6b4e3ed6c03a041f78d3bb",
     "semantic_hash": ""
   },
   "test/new_entries_seen_test.dart": {
-    "mtime": 1796407327.6192226,
-    "seen": 1796407453.290634,
-    "ast_hash": "f627c28d192173ff2f5a2ef26e81444d",
+    "mtime": 1796409921.5610785,
+    "seen": 1796409935.5897117,
+    "ast_hash": "6bb51a0f9aa0763bb45b26747f629fd1",
+    "semantic_hash": ""
+  },
+  "lib/subject_abbreviation.dart": {
+    "mtime": 1796410786.3620071,
+    "seen": 1796410832.2403984,
+    "ast_hash": "47232f5d6efc5ebe063608f7c8d62cd7",
+    "semantic_hash": ""
+  },
+  "test/subject_abbreviation_test.dart": {
+    "mtime": 1796410786.3660083,
+    "seen": 1796410832.2409465,
+    "ast_hash": "f86c7ee9fc0dfef2433dab5d40c3671a",
     "semantic_hash": ""
   }
 }
