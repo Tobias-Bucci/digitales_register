@@ -26,6 +26,13 @@ Einzelne Funktionen, wie das Eintragen von neuen Absenzen, sind jedoch noch nich
 </p>
   </description>
   <releases>
+    <release version="2.0.1" date="2026-12-04">
+      <description>
+        <p>The app no longer stays on its launch screen, which could look like a black window, when the system keyring does not answer. After 15 seconds it starts anyway and keeps the sign-in data in a file that only your user account can read.</p>
+        <p xml:lang="de">Die App bleibt nicht mehr auf dem Startbildschirm hängen, der wie ein schwarzes Fenster aussehen konnte, wenn der Schlüsselbund des Systems nicht antwortet. Nach 15 Sekunden startet sie trotzdem und speichert die Anmeldedaten in einer Datei, die nur dein Benutzerkonto lesen kann.</p>
+        <p xml:lang="it">L’app non resta più ferma sulla schermata di avvio, che poteva sembrare una finestra nera, quando il portachiavi del sistema non risponde. Dopo 15 secondi si avvia comunque e salva i dati di accesso in un file leggibile solo dal tuo account utente.</p>
+      </description>
+    </release>
     <release version="2.0.0" date="2026-11-26">
       <description>
         <p>The biggest update so far: a new compact design (the classic design stays available), a new grades page, one notification center with announcements and polls, more detailed school notifications, reminders for tests, exams and the Mensa, and separate privacy choices that start off.</p>
