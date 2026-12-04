@@ -1,3 +1,4 @@
+import 'package:dr/reminders/portal_notifications.dart';
 import 'package:dr/reminders/reminder_notifications.dart';
 import 'package:dr/reminders/reminder_schedule.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -60,6 +61,24 @@ class _Native extends Fake implements FlutterLocalNotificationsPlugin {
     String? payload,
   }) async =>
       shown.add(id);
+}
+
+class _Portal implements PortalNotifications {
+  final shown = <(int, String, String, String?)>[];
+  void Function(String? payload)? tap;
+
+  @override
+  Future<void> initialize(void Function(String? payload) onTap) async =>
+      tap = onTap;
+
+  @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async =>
+      shown.add((id, title, body, payload));
 }
 
 PlannedReminder _once(int id, DateTime at, {String title = 'Reminder'}) =>
@@ -394,6 +413,43 @@ void main() {
         async.elapse(const Duration(days: 1));
         expect(native.shown, [1]);
         expect(native.scheduled, isEmpty);
+      });
+    });
+
+    test('inside the Flatpak a reminder goes through the portal', () {
+      FakeAsync().run((async) {
+        final start = DateTime(2026, 3, 10, 12);
+        final portal = _Portal();
+        final taps = <String?>[];
+        final service = ReminderNotificationService(
+          native: native,
+          backend: ReminderBackend.whileRunning,
+          clock: async.getClock(start).now,
+          permission: () async => true,
+          permissionRequest: () async => true,
+          portal: () => portal,
+        )..onTap = (payload) async => taps.add(payload);
+        final reminder = PlannedReminder(
+          id: 1,
+          channel: ReminderChannel.assessment,
+          channelName: 'Channel',
+          at: start.add(const Duration(hours: 1)),
+          title: 'Test tomorrow',
+          body: 'Body',
+          payload: 'open-assessment',
+        );
+        service.sync([reminder]);
+        async.flushMicrotasks();
+
+        async.elapse(const Duration(hours: 2));
+        expect(portal.shown, [(1, 'Test tomorrow', 'Body', 'open-assessment')]);
+        // The plugin would need direct access to the notification daemon.
+        expect(native.shown, isEmpty);
+
+        portal.tap!('open-assessment');
+        async.flushMicrotasks();
+        expect(taps, ['open-assessment']);
+        service.dispose();
       });
     });
 

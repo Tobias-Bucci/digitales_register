@@ -19,6 +19,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dr/host_platform.dart';
+import 'package:dr/reminders/portal_notifications.dart';
 import 'package:dr/reminders/reminder_schedule.dart';
 import 'package:dr/runtime_trace.dart';
 import 'package:dr/school_notification_service.dart';
@@ -71,7 +72,9 @@ class ReminderNotificationService {
     Future<void> Function()? initializer,
     Future<bool> Function()? permission,
     Future<bool> Function()? permissionRequest,
+    PortalNotifications? Function()? portal,
   })  : _native = native ?? FlutterLocalNotificationsPlugin(),
+        _portalFactory = portal ?? portalNotificationsForPlatform,
         _backendOverride = backend,
         _clock = clock ?? DateTime.now,
         _deviceTimeZone = deviceTimeZone ?? _platformTimeZone,
@@ -81,6 +84,11 @@ class ReminderNotificationService {
             permissionRequest ?? schoolNotifications.ensureSystemPermission;
 
   final FlutterLocalNotificationsPlugin _native;
+  final PortalNotifications? Function() _portalFactory;
+
+  /// Inside the Flatpak reminders go through the desktop portal instead of
+  /// [_native], which would need direct access to the notification daemon.
+  late final PortalNotifications? _portal = _portalFactory();
   final ReminderBackend? _backendOverride;
   final DateTime Function() _clock;
   final Future<String?> Function() _deviceTimeZone;
@@ -126,6 +134,10 @@ class ReminderNotificationService {
 
   Future<void> _initializePlugin() async {
     if (_initializer != null) return _initializer();
+    final portal = _portal;
+    if (portal != null) {
+      return portal.initialize((payload) => unawaited(_handleTap(payload)));
+    }
     // The school notification service owns the plugin where it is active; a
     // second initialization would replace its tap handler.
     if (schoolNotifications.supported) return schoolNotifications.initialize();
@@ -296,13 +308,23 @@ class ReminderNotificationService {
         _armTimer();
         for (final reminder in due) {
           try {
-            await _native.show(
-              id: reminder.id,
-              title: reminder.title,
-              body: reminder.body,
-              notificationDetails: _details(reminder),
-              payload: reminder.payload,
-            );
+            final portal = _portal;
+            if (portal != null) {
+              await portal.show(
+                id: reminder.id,
+                title: reminder.title,
+                body: reminder.body,
+                payload: reminder.payload,
+              );
+            } else {
+              await _native.show(
+                id: reminder.id,
+                title: reminder.title,
+                body: reminder.body,
+                notificationDetails: _details(reminder),
+                payload: reminder.payload,
+              );
+            }
           } catch (error) {
             runtimeTrace('Reminders', 'show-failed',
                 detail: 'type=${error.runtimeType}');
