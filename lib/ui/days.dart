@@ -592,8 +592,12 @@ class _DaysWidgetState extends State<DaysWidget> {
       );
     }
     if (n.isEven) {
+      // Odd slots are days, so an even one always lies between two of them.
       return modern
-          ? const SizedBox(height: 4)
+          ? const ReadableContent(
+              maxWidth: DesignTokens.contentMaxWidth,
+              child: DaySeparator(),
+            )
           : const Divider(
               height: 16,
             );

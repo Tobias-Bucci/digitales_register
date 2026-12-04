@@ -209,6 +209,40 @@ void main() {
   tearDown(resetTestState);
 
   group('compact day list', () {
+    testWidgets('separates days by a line only between them', (tester) async {
+      await _pumpDashboard(tester, _dashboardState());
+      // A single day has nothing to be separated from.
+      expect(find.byType(DaySeparator), findsNothing);
+      await _finish(tester);
+
+      await _pumpDashboard(
+        tester,
+        _dashboardState(updates: (b) {
+          b.dashboardState.allDays = ListBuilder<Day>([
+            for (var i = 0; i < 3; i++)
+              buildDay(
+                date: UtcDateTime(2026, 10, 20 + i),
+                homework: [_homework()],
+              ),
+          ]);
+        }),
+        size: const Size(400, 1400),
+      );
+      final separators = find.byType(DaySeparator);
+      expect(separators, findsNWidgets(2));
+      final headings = [
+        for (var i = 0; i < 3; i++)
+          tester.getTopLeft(find
+              .byKey(ValueKey('day-heading-${UtcDateTime(2026, 10, 20 + i)}'))),
+      ];
+      // Each line lies between the headings of two consecutive days.
+      for (var i = 0; i < 2; i++) {
+        final y = tester.getCenter(separators.at(i)).dy;
+        expect(y, greaterThan(headings[i].dy));
+        expect(y, lessThan(headings[i + 1].dy));
+      }
+    });
+
     testWidgets('shows one slim row per entry, as in the sketch',
         (tester) async {
       await _pumpDashboard(tester, _dashboardState());

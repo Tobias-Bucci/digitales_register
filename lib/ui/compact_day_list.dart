@@ -57,6 +57,44 @@ const _rowGap = 4.0;
 /// to the date and the add button.
 const _shortProgressBelowWidth = 380.0;
 
+/// The quiet line between two days of the compact list.
+///
+/// A hairline as wide as the rows that fades out towards both ends, so it
+/// separates the days without framing them. Only ever placed between two days.
+class DaySeparator extends StatelessWidget {
+  const DaySeparator({super.key});
+
+  /// The space it takes, the line in its middle.
+  static const double extent = 20;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Theme.of(context).colorScheme.outlineVariant;
+    return SizedBox(
+      height: extent,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DesignTokens.gutter),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  line.withValues(alpha: 0),
+                  line,
+                  line,
+                  line.withValues(alpha: 0),
+                ],
+                stops: const [0, 0.25, 0.75, 1],
+              ),
+            ),
+            child: const SizedBox(height: 1, width: double.infinity),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// One day of the compact list: heading with progress and a button to add an
 /// entry, then the slim rows.
 class CompactDayWidget extends StatelessWidget {
