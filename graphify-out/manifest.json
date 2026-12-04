@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "lib/desktop.dart": {
-    "mtime": 1795634132.6900864,
-    "seen": 1795806071.5556054,
-    "ast_hash": "f8d466a015a5a6e863e82de600c99825",
+    "mtime": 1796416368.8272634,
+    "seen": 1796416504.1284542,
+    "ast_hash": "8abcd0bc3d862b07d0cc301a83646eb8",
     "semantic_hash": ""
   },
   "lib/diagnostics_network.dart": {
@@ -3282,9 +3282,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
-    "mtime": 1795701364.5961382,
-    "seen": 1795806071.5554888,
-    "ast_hash": "4285be393ff6e39c8dc0383b083cc450",
+    "mtime": 1796416823.514084,
+    "seen": 1796416897.9172459,
+    "ast_hash": "7eacdc7991843246cedb612af735646c",
     "semantic_hash": ""
   },
   "android/app/src/main/kotlin/it/bucci/digitalesregister/BiometricAppLockChannel.kt": {
@@ -3474,9 +3474,9 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1795701364.5656118,
-    "seen": 1795806071.555833,
-    "ast_hash": "f12dc7ec1832805b5c30a5b111b274e0",
+    "mtime": 1796416823.485469,
+    "seen": 1796416897.9178326,
+    "ast_hash": "45ee7877fe4f995df44123499371a215",
     "semantic_hash": ""
   },
   "tool/build_ios_release.sh": {
@@ -4149,6 +4149,18 @@
     "mtime": 1796410786.3660083,
     "seen": 1796410832.2409465,
     "ast_hash": "f86c7ee9fc0dfef2433dab5d40c3671a",
+    "semantic_hash": ""
+  },
+  "test/desktop_keyring_timeout_test.dart": {
+    "mtime": 1796416356.2415085,
+    "seen": 1796416504.1290553,
+    "ast_hash": "b29e133b3c44c40175c520a9a1e4619d",
+    "semantic_hash": ""
+  },
+  "docs/release-notes/2.0.1.md": {
+    "mtime": 1796416814.0271556,
+    "seen": 1796416897.918508,
+    "ast_hash": "f82962c7ea3bbddba9e00b29bbbc0ffb",
     "semantic_hash": ""
   }
 }
