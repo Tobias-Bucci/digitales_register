@@ -2051,18 +2051,24 @@ void main() {
       expect(find.text('Karten bearbeiten'), findsOneWidget);
     });
 
-    testWidgets('without any card, they can still be added', (tester) async {
-      await _pumpDashboard(
+    testWidgets('removing the last card leaves no empty box (#183)',
+        (tester) async {
+      final store = await _pumpDashboard(
         tester,
         _dashboardState(updates: (b) {
-          b.settingsState.dashboardItems = ListBuilder<String>();
+          b.settingsState.dashboardItems = ListBuilder<String>(['holidays']);
         }),
       );
+      expect(
+          find.byKey(const ValueKey('dashboard-header-box')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('dashboard-edit-empty')));
+      await store.actions.settingsActions.dashboardItems(BuiltList<String>());
       await settleFor(tester);
 
-      expect(find.byKey(const Key('dashboard-edit-add')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-header-box')), findsNothing);
+      expect(find.byKey(const Key('dashboard-edit-empty')), findsNothing);
+      expect(find.text('Filter'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

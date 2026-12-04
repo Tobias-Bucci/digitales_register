@@ -147,6 +147,8 @@
   "settings.dashboard.markChanged": "Contrassegnè entries nüs o mudá",
   "settings.dashboard.deduplicate": "Ignorè entries doplá",
   "settings.dashboard.askDeleteReminder": "Damandè canche an sodes i monitoranza",
+  "settings.dashboard.showWidgets": "Mostrè i widget tl dashboard",
+  "settings.dashboard.showWidgetsSubtitle": "Les cartes sura les entries, sciöche vacanzes o assënzes",
   "settings.grades.diagram": "Rappresentè i proi te n diagram",
   "grades.chart.title": "Andamënt di proi",
   "settings.grades.averageAllSubjects": "Mostrè la media de dotes les dicipines",

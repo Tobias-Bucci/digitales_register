@@ -25,22 +25,27 @@ class DashboardCustomizeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StoreConnection<AppState, AppActions,
-          (BuiltList<String>, BuiltMap<String, int>)>(
+          (BuiltList<String>, BuiltMap<String, int>, bool)>(
         connect: (state) => (
           state.settingsState.dashboardItems,
-          state.settingsState.dashboardItemSpans
+          state.settingsState.dashboardItemSpans,
+          state.settingsState.showDashboardWidgets,
         ),
-        builder: (context, configuration, actions) => IconButton(
-          tooltip: context.t('dashboard.customize.title'),
-          icon: const Icon(Icons.tune_rounded),
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (context) => DashboardCustomizeDialog(
-                items: configuration.$1,
-                spans: configuration.$2.toMap(),
-                onSave: actions.settingsActions.setDashboardConfiguration.call),
-          ),
-        ),
+        // Turned off in the settings, the widgets are not customized here.
+        builder: (context, configuration, actions) => !configuration.$3
+            ? const SizedBox.shrink()
+            : IconButton(
+                tooltip: context.t('dashboard.customize.title'),
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => DashboardCustomizeDialog(
+                      items: configuration.$1,
+                      spans: configuration.$2.toMap(),
+                      onSave: actions
+                          .settingsActions.setDashboardConfiguration.call),
+                ),
+              ),
       );
 }
 

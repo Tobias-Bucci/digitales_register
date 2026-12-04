@@ -147,6 +147,8 @@
   "settings.dashboard.markChanged": "Neue oder geänderte Einträge markieren",
   "settings.dashboard.deduplicate": "Doppelte Einträge ignorieren",
   "settings.dashboard.askDeleteReminder": "Beim Löschen von Erinnerungen fragen",
+  "settings.dashboard.showWidgets": "Widgets im Dashboard anzeigen",
+  "settings.dashboard.showWidgetsSubtitle": "Die Karten über den Einträgen, etwa Ferien oder Abwesenheiten",
   "settings.grades.diagram": "Noten in einem Diagramm darstellen",
   "grades.chart.title": "Notenverlauf",
   "settings.grades.averageAllSubjects": "Durchschnitt aller Fächer anzeigen",

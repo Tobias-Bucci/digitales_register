@@ -5,6 +5,7 @@ import 'package:dr/container/dashboard_overview.dart';
 import 'package:dr/container/days_container.dart';
 import 'package:dr/dashboard_items.dart';
 import 'package:dr/school_timeline.dart';
+import 'package:dr/serializers.dart';
 import 'package:dr/settings_persistence_service.dart';
 import 'package:dr/ui/dashboard_customize_dialog.dart';
 import 'package:dr/ui/days.dart';
@@ -431,30 +432,36 @@ void main() {
   }
 
   for (final scenario in [
-    (320.0, false),
-    (800.0, false),
-    (320.0, true),
-    (800.0, true)
+    (320.0, false, false),
+    (800.0, false, false),
+    (320.0, true, false),
+    (800.0, true, false),
+    (320.0, false, true),
+    (800.0, true, true),
   ]) {
     final width = scenario.$1;
+    final favorites = scenario.$2;
+    final turnedOff = scenario.$3;
     testWidgets(
-        'empty dashboard has identical padding at $width, favorites=${scenario.$2}',
-        (tester) async {
+        'without widgets (${turnedOff ? 'turned off' : 'all removed'}) at '
+        '$width, favorites=$favorites, no box is left (#183)', (tester) async {
       tester.view.physicalSize = Size(width, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final store = createStore(
-          initialState: AppState(
-              (b) => b.settingsState.dashboardItems = ListBuilder<String>()));
+          initialState: AppState((b) => turnedOff
+              ? b.settingsState.showDashboardWidgets = false
+              : b.settingsState.dashboardItems = ListBuilder<String>()));
       await pumpApp(tester,
           store: store,
           home: Scaffold(
               body: SingleChildScrollView(
             child: DashboardHeader(
+                modern: true,
                 future: true,
                 onSwitchFuture: () {},
-                favoriteSubjects: scenario.$2 ? const ['Mathematik'] : const [],
+                favoriteSubjects: favorites ? const ['Mathematik'] : const [],
                 selectedFavoriteSubject: null,
                 onFavoriteSubjectChanged: (_) {},
                 showEmptyDays: true,
@@ -465,19 +472,71 @@ void main() {
                 editGradeDeadline: (_) async {}),
           )));
       await settleFor(tester);
-      final box =
-          tester.getRect(find.byKey(const ValueKey('dashboard-header-box')));
+      expect(find.byKey(const ValueKey('dashboard-header-box')), findsNothing);
+      expect(find.byType(SchoolCountdownOverview), findsNothing);
+      expect(find.byType(DashboardSummaryCard), findsNothing);
+      expect(find.byKey(const Key('dashboard-edit-empty')), findsNothing);
+      // The filter and the past stay reachable, directly below the top.
       final controls = tester
           .getRect(find.byKey(const ValueKey('dashboard-header-controls')));
-      expect(controls.top - box.top, 7);
-      expect(box.bottom - controls.bottom, 7);
-      expect(box.height, controls.height + 14);
-      expect(find.byType(SchoolCountdownOverview), findsNothing);
+      expect(controls.top, 8);
       expect(find.byType(FavoriteSubjectFilter),
-          scenario.$2 ? findsOneWidget : findsNothing);
+          favorites ? findsOneWidget : findsNothing);
       expect(find.text('Filter'), findsOneWidget);
       expect(find.text('Vergangenheit'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('turning the widgets off and on again keeps the selection',
+      (tester) async {
+    final store = createStore(
+        initialState: AppState((b) => b.settingsState.dashboardItems =
+            ListBuilder(['absences', 'holidays'])));
+    await pumpApp(tester, store: store, home: DaysContainer());
+    await settleFor(tester);
+    expect(find.byKey(const ValueKey('dashboard-header-box')), findsOneWidget);
+
+    await store.actions.settingsActions.showDashboardWidgets(false);
+    await settleFor(tester);
+    expect(find.byKey(const ValueKey('dashboard-header-box')), findsNothing);
+    expect(find.byType(DashboardSummaryCard), findsNothing);
+    expect(find.text('Vergangenheit'), findsOneWidget);
+
+    await store.actions.settingsActions.showDashboardWidgets(true);
+    await settleFor(tester);
+    expect(find.byKey(const ValueKey('dashboard-header-box')), findsOneWidget);
+    expect(store.state.settingsState.dashboardItems.toList(),
+        ['absences', 'holidays']);
+  });
+
+  testWidgets('the setting survives a restart', (tester) async {
+    final store = createStore(withMiddleware: true);
+    await pumpApp(tester, store: store, home: DaysContainer());
+    await settleFor(tester);
+    await store.actions.settingsActions.showDashboardWidgets(false);
+    await settleFor(tester);
+    final loaded = await SettingsPersistenceService().load();
+    expect(loaded?.showDashboardWidgets, isFalse);
+
+    // A new start reads the saved settings back.
+    final restarted = createStore(
+        initialState: AppState((b) => b.settingsState.replace(loaded!)));
+    await pumpApp(tester, store: restarted, home: DaysContainer());
+    await settleFor(tester);
+    expect(find.byKey(const ValueKey('dashboard-header-box')), findsNothing);
+  });
+
+  test('saved settings from before the setting turn the widgets on', () {
+    // Built values save their fields as a flat list of names and values.
+    final saved = (serializers.serializeWith(
+            SettingsState.serializer, SettingsState())! as List<Object?>)
+        .toList();
+    final at = saved.indexOf('showDashboardWidgets');
+    expect(at, isNonNegative);
+    saved.removeRange(at, at + 2);
+    final restored =
+        serializers.deserializeWith(SettingsState.serializer, saved)!;
+    expect(restored.showDashboardWidgets, isTrue);
+  });
 }

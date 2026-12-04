@@ -101,7 +101,8 @@ final settingsReducerBuilder = NestedReducerBuilder<AppState, AppStateBuilder,
   ..add(
       SettingsActionsNames.setAssessmentStudyPhases, _setAssessmentStudyPhases)
   ..add(
-      SettingsActionsNames.dashboardColorTestsInRed, _dashboardColorTestsInRed);
+      SettingsActionsNames.dashboardColorTestsInRed, _dashboardColorTestsInRed)
+  ..add(SettingsActionsNames.showDashboardWidgets, _showDashboardWidgets);
 
 void _setLanguage(
     SettingsState state, Action<String> action, SettingsStateBuilder builder) {
@@ -336,6 +337,11 @@ void _calendarSyncCalendarId(
 void _dashboardColorTestsInRed(
     SettingsState state, Action<bool> action, SettingsStateBuilder builder) {
   builder.dashboardColorTestsInRed = action.payload;
+}
+
+void _showDashboardWidgets(
+    SettingsState state, Action<bool> action, SettingsStateBuilder builder) {
+  builder.showDashboardWidgets = action.payload;
 }
 
 void _amoledMode(

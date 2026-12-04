@@ -82,6 +82,7 @@ class SettingsPageWidget extends StatefulWidget {
   final OnSettingChanged<bool> onSetShowAllSubjectsAverage;
   final OnSettingChanged<bool> onSetDashboardMarkNewOrChangedEntries;
   final OnSettingChanged<bool> onSetDashboardDeduplicateEntries;
+  final OnSettingChanged<bool> onSetShowDashboardWidgets;
   final OnSettingChanged<AppThemePreference> onSetThemePreference;
   final OnSettingChanged<AppLanguage> onSetLanguage;
   final OnSettingChanged<bool> onSetDashboardColorBorders;
@@ -144,6 +145,7 @@ class SettingsPageWidget extends StatefulWidget {
     required this.onSetShowAllSubjectsAverage,
     required this.onSetDashboardMarkNewOrChangedEntries,
     required this.onSetDashboardDeduplicateEntries,
+    required this.onSetShowDashboardWidgets,
     required this.onSetThemePreference,
     required this.onSetLanguage,
     required this.onSetSubjectNicks,
@@ -1091,7 +1093,16 @@ class _SettingsPageWidgetState extends State<SettingsPageWidget> {
           onChanged: widget.onSetAskWhenDelete,
           value: widget.vm.askWhenDelete,
         ),
-        if (!widget.vm.legacyDesign) const DashboardCustomizeTile(),
+        SwitchListTile.adaptive(
+          key: const Key('settings-dashboard-show-widgets'),
+          title: Text(l10n.text('settings.dashboard.showWidgets')),
+          subtitle: Text(l10n.text('settings.dashboard.showWidgetsSubtitle')),
+          onChanged: widget.onSetShowDashboardWidgets,
+          value: widget.vm.showDashboardWidgets,
+        ),
+        // Legacy has the same dialog in its app bar.
+        if (!widget.vm.legacyDesign && widget.vm.showDashboardWidgets)
+          const DashboardCustomizeTile(),
         ListTile(
           key: const Key('settings-grades-tile'),
           title: Text(l10n.text('settings.section.grades')),

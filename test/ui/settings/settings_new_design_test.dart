@@ -200,6 +200,22 @@ void main() {
       // The debug menu belongs to debug builds only; see the tests below.
     });
 
+    testWidgets('the switch turns the dashboard widgets off (#183)',
+        (tester) async {
+      final store = await _pumpSettings(tester);
+      final toggle = _key('settings-dashboard-show-widgets');
+      await _show(tester, toggle);
+      expect(find.text('Widgets im Dashboard anzeigen'), findsOneWidget);
+      expect(_key('settings-dashboard-cards-tile'), findsOneWidget);
+
+      await tester.tap(toggle);
+      await settleFor(tester);
+
+      expect(store.state.settingsState.showDashboardWidgets, isFalse);
+      // Nothing to customize while they are off.
+      expect(_key('settings-dashboard-cards-tile'), findsNothing);
+    });
+
     testWidgets('the headings and the title are headings', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpSettings(tester);

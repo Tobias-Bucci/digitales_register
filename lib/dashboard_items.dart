@@ -52,6 +52,13 @@ class DashboardConfiguration {
   final Map<String, int> spans;
 }
 
+/// Whether the dashboard shows its widget area: the widgets are turned on and
+/// at least one known card is selected. Otherwise the area is left out
+/// completely, without an empty box (#183).
+bool dashboardShowsWidgets(
+        {required bool enabled, required Iterable<String> items}) =>
+    enabled && resolveDashboardItems(items).isNotEmpty;
+
 List<DashboardItem> resolveDashboardItems(Iterable<String> ids) {
   final known = {for (final item in DashboardItem.values) item.id: item};
   final seen = <String>{};

@@ -147,6 +147,8 @@
   "settings.dashboard.markChanged": "Mark new or changed entries",
   "settings.dashboard.deduplicate": "Ignore duplicate entries",
   "settings.dashboard.askDeleteReminder": "Ask before deleting reminders",
+  "settings.dashboard.showWidgets": "Show dashboard widgets",
+  "settings.dashboard.showWidgetsSubtitle": "The cards above the entries, such as holidays or absences",
   "settings.grades.diagram": "Show grades in a chart",
   "grades.chart.title": "Grade trend",
   "settings.grades.averageAllSubjects": "Show average across all subjects",

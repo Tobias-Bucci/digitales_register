@@ -437,6 +437,10 @@ abstract class SettingsState
   BuiltList<String> get ignoreForGradesAverage;
   BuiltList<String> get favoriteSubjects;
 
+  /// Whether the summary cards at the top of the dashboard are shown at all.
+  /// Turning them off keeps [dashboardItems] for when they come back (#183).
+  bool get showDashboardWidgets;
+
   /// Ordered visible summary cards; an empty list intentionally hides all.
   BuiltList<String> get dashboardItems;
 
@@ -478,6 +482,7 @@ abstract class SettingsState
       ..drawerFullyExpanded = true
       ..ignoreForGradesAverage = ListBuilder()
       ..favoriteSubjects = ListBuilder()
+      ..showDashboardWidgets = true
       ..dashboardItems = ListBuilder<String>(defaultDashboardItems)
       ..dashboardItemSpans = MapBuilder<String, int>()
       ..dashboardColorBorders = false

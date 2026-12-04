@@ -83,6 +83,8 @@ class SettingsPageContainer extends StatelessWidget {
                 actions.settingsActions.markNotSeenDashboardEntries.call,
             onSetDashboardDeduplicateEntries:
                 actions.settingsActions.deduplicateDashboardEntries.call,
+            onSetShowDashboardWidgets:
+                actions.settingsActions.showDashboardWidgets.call,
             onShowProfile: actions.routingActions.showProfile.call,
             onShowDebug: settingsDebugMenuAvailable
                 ? actions.routingActions.showDebug.call
@@ -234,6 +236,7 @@ class SettingsViewModel {
   final bool showAllSubjectsAverage;
   final bool dashboardMarkNewOrChangedEntries;
   final bool dashboardDeduplicateEntries;
+  final bool showDashboardWidgets;
   final bool showSubjectNicks;
   final bool showGradesSettings;
   final bool showCalendarSubstituteSettings;
@@ -282,6 +285,7 @@ class SettingsViewModel {
             state.settingsState.dashboardMarkNewOrChangedEntries,
         dashboardDeduplicateEntries =
             state.settingsState.dashboardDeduplicateEntries,
+        showDashboardWidgets = state.settingsState.showDashboardWidgets,
         dashboardColorBorders = state.settingsState.dashboardColorBorders,
         calendarColorBackground = state.settingsState.calendarColorBackground,
         dashboardColorTestsInRed = state.settingsState.dashboardColorTestsInRed,
@@ -345,6 +349,7 @@ class SettingsViewModel {
             other.dashboardMarkNewOrChangedEntries ==
                 dashboardMarkNewOrChangedEntries &&
             other.dashboardDeduplicateEntries == dashboardDeduplicateEntries &&
+            other.showDashboardWidgets == showDashboardWidgets &&
             other.showSubjectNicks == showSubjectNicks &&
             other.showGradesSettings == showGradesSettings &&
             other.showCalendarSubstituteSettings ==
@@ -410,6 +415,7 @@ class SettingsViewModel {
         showAllSubjectsAverage,
         dashboardMarkNewOrChangedEntries,
         dashboardDeduplicateEntries,
+        showDashboardWidgets,
         showSubjectNicks,
         showGradesSettings,
         showCalendarSubstituteSettings,

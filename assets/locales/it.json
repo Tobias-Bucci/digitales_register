@@ -147,6 +147,8 @@
   "settings.dashboard.markChanged": "Contrassegna voci nuove o modificate",
   "settings.dashboard.deduplicate": "Ignora voci duplicate",
   "settings.dashboard.askDeleteReminder": "Chiedi prima di eliminare i promemoria",
+  "settings.dashboard.showWidgets": "Mostra i widget nella dashboard",
+  "settings.dashboard.showWidgetsSubtitle": "Le schede sopra le voci, come vacanze o assenze",
   "settings.grades.diagram": "Mostra i voti in un grafico",
   "grades.chart.title": "Andamento dei voti",
   "settings.grades.averageAllSubjects": "Mostra la media di tutte le materie",

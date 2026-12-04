@@ -54,23 +54,100 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       StoreConnection<AppState, AppActions, bool>(
-        connect: (state) =>
-            resolveDashboardItems(state.settingsState.dashboardItems)
-                .isNotEmpty,
+        connect: (state) => dashboardShowsWidgets(
+            enabled: state.settingsState.showDashboardWidgets,
+            items: state.settingsState.dashboardItems),
         builder: (context, hasCards, actions) =>
-            _buildHeader(context, hasCards),
+            hasCards ? _buildHeader(context) : _buildControlsOnly(context),
       );
 
-  Widget _buildHeader(BuildContext context, bool hasCards) {
+  FavoriteSubjectFilter _favoriteFilter() => FavoriteSubjectFilter(
+        subjects: favoriteSubjects,
+        selectedSubject: selectedFavoriteSubject,
+        onSelected: onFavoriteSubjectChanged,
+        subjectThemes: subjectThemes,
+      );
+
+  /// Without any widget, neither the box nor the cards are left: only the
+  /// filter and the switch to the past, which must stay reachable (#183).
+  Widget _buildControlsOnly(BuildContext context) => Padding(
+        key: const ValueKey('dashboard-header-controls-only'),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _controls(context),
+            if (favoriteSubjects.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              _favoriteFilter(),
+            ],
+          ],
+        ),
+      );
+
+  /// The filter and the switch between the future and the past.
+  Widget _controls(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, constraints) {
+      final filter = HomeworkFilterContainer(
+        showEmptyDays: showEmptyDays,
+        onShowEmptyDaysChanged: onShowEmptyDaysChanged,
+      );
+      final past = AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        transitionBuilder: (child, animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(scale: animation, child: child),
+          );
+        },
+        child: FilledButton.tonalIcon(
+          key: ValueKey(future),
+          onPressed: onSwitchFuture,
+          icon: Icon(
+            future ? Icons.history_toggle_off : Icons.upcoming_rounded,
+          ),
+          label: Text(future
+              ? l10n.text('dashboard.past')
+              : l10n.text('dashboard.future')),
+          style: FilledButton.styleFrom(
+            shape: const StadiumBorder(),
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+          ),
+        ),
+      );
+      final controls = SizedBox(
+        key: const ValueKey('dashboard-header-controls'),
+        width: constraints.maxWidth,
+        child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              filter,
+              past,
+            ]),
+      );
+      return modern
+          ? FilledButtonTheme(
+              data: FilledButtonThemeData(
+                style: glassControlStyle(scheme),
+              ),
+              child: controls,
+            )
+          : controls;
+    });
+  }
+
+  Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final favoriteFilter = FavoriteSubjectFilter(
-      subjects: favoriteSubjects,
-      selectedSubject: selectedFavoriteSubject,
-      onSelected: onFavoriteSubjectChanged,
-      subjectThemes: subjectThemes,
-    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
@@ -118,65 +195,10 @@ class DashboardHeader extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LayoutBuilder(builder: (context, constraints) {
-                            final filter = HomeworkFilterContainer(
-                              showEmptyDays: showEmptyDays,
-                              onShowEmptyDaysChanged: onShowEmptyDaysChanged,
-                            );
-                            final past = AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
-                              transitionBuilder: (child, animation) {
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: ScaleTransition(
-                                      scale: animation, child: child),
-                                );
-                              },
-                              child: FilledButton.tonalIcon(
-                                key: ValueKey(future),
-                                onPressed: onSwitchFuture,
-                                icon: Icon(
-                                  future
-                                      ? Icons.history_toggle_off
-                                      : Icons.upcoming_rounded,
-                                ),
-                                label: Text(future
-                                    ? l10n.text('dashboard.past')
-                                    : l10n.text('dashboard.future')),
-                                style: FilledButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
-                                ),
-                              ),
-                            );
-                            final controls = SizedBox(
-                              key: const ValueKey('dashboard-header-controls'),
-                              width: constraints.maxWidth,
-                              child: Wrap(
-                                  alignment: WrapAlignment.spaceBetween,
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    filter,
-                                    past,
-                                  ]),
-                            );
-                            return modern
-                                ? FilledButtonTheme(
-                                    data: FilledButtonThemeData(
-                                      style: glassControlStyle(scheme),
-                                    ),
-                                    child: controls,
-                                  )
-                                : controls;
-                          }),
-                          if (hasCards && favoriteSubjects.isNotEmpty) ...[
+                          _controls(context),
+                          if (favoriteSubjects.isNotEmpty) ...[
                             const SizedBox(height: 8),
-                            favoriteFilter,
+                            _favoriteFilter(),
                           ],
                         ],
                       ),
@@ -185,10 +207,6 @@ class DashboardHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (!hasCards && favoriteSubjects.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              favoriteFilter,
-            ],
           ]),
     );
   }
