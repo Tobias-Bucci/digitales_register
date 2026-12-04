@@ -1,7 +1,7 @@
 # Graph Report - digitales_register  (2026-12-04)
 
 ## Corpus Check
-- 690 files · ~592,771 words
+- 690 files · ~592,773 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: .hive 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4bc16cb9`
+- Built from commit: `e0f90c6a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2088,16 +2088,16 @@ Nodes (10): After the release, Android (Google Play), Before every release, iOS 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `StatelessWidget` connect `StatelessWidget` to `Settings Page Logic`, `Auth Layout & Tokens`, `Login & Accounts UI`, `exam_calendar_page.dart`, `settings_subpages_new_design_test.dart`, `Design Tokens (Glass)`, `package:dr/app_state.dart`, `center_new_design_test.dart`, `Class Register Page`, `absences_page.dart`, `Calendar Week View`, `new_design_test.dart`, `Server Notification Center`, `profile_new_design_test.dart`, `Certificate Page`, `Glass Page Layout`, `Compact Day List`, `Grades Subject List`, `exam_timeline.dart`, `Absence Group Container`, `_`, `server_notification_center_new.dart`, `package:dr/i18n/app_localizations.dart`, `settings_page.dart`, `day_items.dart`, `homework_summary_page.dart`, `server_notification_popup.dart`, `app_navigation.dart`, `main.dart`, `calendar_card.dart`, `ui/calendar.dart`, `sorted_grades_widget.dart`, `ui/messages.dart`, `messages_new.dart`, `profile_new.dart`, `List`, `dashboard_event_banner.dart`, `grade_calculator.dart`, `class_register_page_new.dart`, `package:flutter/material.dart`, `intro_tour.dart`, `calendar_detail.dart`, `course_materials_page.dart`, `dashboard_edit_mode.dart`, `middleware/grades.dart`, `absence.dart`, `target_grade_calculator.dart`, `course_materials_new_design_test.dart`, `grades_overview.dart`, `export_page_new.dart`, `days_container.dart`, `grades_panels.dart`, `calendar_week_container.dart`, `middleware/calendar.dart`, `biometric_app_lock_android_test.dart`, `grades_page_new.dart`, `../../support/test_harness.dart`, `package:flutter_test/flutter_test.dart`, `school_countdown_overview.dart`, `target_grade_calculator_new.dart`, `course_materials_page_new.dart`, `messages_new_design_test.dart`, `grades_page.dart`, `package:dr/theme/app_palette.dart`, `glass_segmented_control.dart`, `storage_read_failure_test.dart`, `_`, `int get`, `grades_page_container.dart`, `shell_routing_test.dart`, `grades_chart_selectors_test.dart`, `calendar_week_container.dart`, `package:flutter_built_redux/flutter_built_redux.dart`, `grade_banner_text_test.dart`, `int get`, `system_pages.dart`, `grade_colors.dart`, `sorted_grades_container.dart`, `ui/network_protocol.dart`, `committed_deleteable.dart`, `@visibleForTesting`, `exam_timeline.dart`, `export_container.dart`, `design_choice.dart`, `privacy_test_mocks.dart`, `dashboard_overview.dart`, `dashboard_header.dart`, `calendar_sync_page.dart`, `_`, `certificate_container.dart`, `app_resume_test.dart`, `String? get`, `auth_redesign_test.dart`, `reminder_entry.dart`, `assessment_reminders_test.dart`, `poller_test.dart`, `profile_menu_container.dart`, `home_page_content.dart`, `server_notification_bell.dart`, `ui/certificate.dart`, `new_entries_indicator.dart`, `server_poll_page.dart`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **What connects `adopt`, `androidWidgetSnapshotService`, `appDirectory` to the rest of the system?**
   _8790 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `middleware.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.023220973782771534 - nodes in this community are weakly interconnected._
 - **Why does `_` connect `Domain Models (Absences, Homework)` to `App State Selectors`, `calendar_week_container.dart`, `reducer/messages.dart`, `package:dr/app_state.dart`, `dashboard_actions.dart`, `center_new_design_test.dart`, `../../support/test_harness.dart`, `package:flutter_test/flutter_test.dart`, `Day`, `return`, `grade_statistics.dart`, `local_reminder_assessments.dart`, `package:dr/i18n/app_localizations.dart`, `reducer/grades.dart`, `String? get`, `dashboard_actions.dart`, `package:dr/utc_date_time.dart`, `grades_chart_selectors_test.dart`, `calendar_week_container.dart`, `package:flutter_built_redux/flutter_built_redux.dart`, `grade_banner_text_test.dart`, `int get`, `package:dr/diagnostics_service.dart`, `HomeworkType`, `notification_feed.dart`, `serializers.dart`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `Domain Models (Absences, Homework)` be split into smaller, more focused modules?**
   _Cohesion score 0.011904761904761904 - nodes in this community are weakly interconnected._
 - **Why does `_` connect `Design Tokens (Glass)` to `poll_models.dart`, `calendar_week_container.dart`, `Design Token Palette`, `biometric_app_lock_android_test.dart`, `State`, `grades_page_new.dart`, `new_design_test.dart`, `profile_new_design_test.dart`, `course_materials_page_new.dart`, `Glass Page Layout`, `package:dr/i18n/app_localizations.dart`, `package:dr/theme/app_palette.dart`, `app_launch_animation.dart`, `List`, `ui/school_notification_opt_in_test.dart`, `package:flutter/material.dart`, `profile_picture.dart`, `dart:math`, `calendar_week_container.dart`, `CustomPainter`, `app_popup_button.dart`, `@visibleForTesting`, `exam_timeline.dart`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `Settings Page Logic` be split into smaller, more focused modules?**
   _Cohesion score 0.017857142857142856 - nodes in this community are weakly interconnected._
