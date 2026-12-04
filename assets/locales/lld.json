@@ -230,6 +230,8 @@
   "dashboard.filterDescription": "Alza fora ci che dëssa gnì mostré.",
   "dashboard.filterDisabled": "{count} filtri desativá.",
   "dashboard.newEntries": "Entries nüs",
+  "dashboard.newEntries.count.one": "1 entry nü",
+  "dashboard.newEntries.count.other": "{count} entries nüs",
   "dashboard.noEntries": "Degün entry presënt",
   "dashboard.noEntriesFavorite": "Degün entry por chësta dicipina de focus",
   "dashboard.noConnectionReload": "Degüna conessiun - Ciaria d'agof",

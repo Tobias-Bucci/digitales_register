@@ -366,33 +366,55 @@ void _toggleDone(DashboardState state, Action<ToggleDonePayload> action,
   });
 }
 
+/// Marks one entry as seen. The dashboard hands over the copy it shows, which
+/// can differ from the stored entry: the selector resolves the labels of own
+/// assessment reminders, and a refresh can change fields in the meantime that
+/// the server does not compare. So the entry is found by what identifies it,
+/// not by equality, or it would stay new for good. Marking twice changes
+/// nothing.
 void _markAsSeen(DashboardState state, Action<Homework> action,
     DashboardStateBuilder builder) {
+  final seen = action.payload;
+  bool isSeen(Homework homework) =>
+      homework.id == seen.id && homework.type == seen.type;
   builder.allDays.map(
-    (day) => day.homework.contains(action.payload)
+    (day) => day.homework.any((h) => isSeen(h) && (h.isNew || h.isChanged))
         ? day.rebuild(
             (b) => b
-              ..homework[day.homework.indexOf(action.payload)] =
-                  action.payload.rebuild(
-                (hb) => hb
-                  ..isChanged = false
-                  ..isNew = false,
+              ..homework.map(
+                (homework) => isSeen(homework)
+                    ? homework.rebuild((hb) => hb
+                      ..isChanged = false
+                      ..isNew = false)
+                    : homework,
               ),
           )
         : day,
   );
 }
 
+/// Marks the deleted entries of a day as seen that the dashboard showed. The
+/// day is found by its date and the entries by what identifies them: the
+/// dashboard hands over a copy that leaves out blacklisted entries and those
+/// of other subjects than the favourite one, and those stay unseen.
 void _markDeletedHomeworkAsSeen(
     DashboardState state, Action<Day> action, DashboardStateBuilder builder) {
-  builder.allDays.map((day) => day == action.payload
-      ? day.rebuild(
-          (b) => b
-            ..deletedHomework.map(
-              (h) => h.rebuild((b) => b..isChanged = false),
-            ),
-        )
-      : day);
+  final date = action.payload.date.stripTime();
+  final seen = {
+    for (final homework in action.payload.deletedHomework)
+      (homework.id, homework.type),
+  };
+  bool isSeen(Homework homework) =>
+      homework.isChanged && seen.contains((homework.id, homework.type));
+  builder.allDays.map(
+      (day) => day.date.stripTime() == date && day.deletedHomework.any(isSeen)
+          ? day.rebuild(
+              (b) => b
+                ..deletedHomework.map(
+                  (h) => isSeen(h) ? h.rebuild((b) => b..isChanged = false) : h,
+                ),
+            )
+          : day);
 }
 
 void _markAllAsSeen(

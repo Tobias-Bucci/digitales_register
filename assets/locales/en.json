@@ -230,6 +230,8 @@
   "dashboard.filterDescription": "Choose which content should be shown.",
   "dashboard.filterDisabled": "{count} filters disabled.",
   "dashboard.newEntries": "New entries",
+  "dashboard.newEntries.count.one": "1 new entry",
+  "dashboard.newEntries.count.other": "{count} new entries",
   "dashboard.noEntries": "No entries available",
   "dashboard.noEntriesFavorite": "No entries for this focus subject",
   "dashboard.noConnectionReload": "No connection - Reload",

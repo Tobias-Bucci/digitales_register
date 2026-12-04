@@ -25,9 +25,9 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 /// The slim header of the new design: app logo, school and app name. A long
-/// school name is cut off instead of changing the height. Only the strip for new
-/// entries adds to it, and the content below moves down with it, so that the
-/// strip never lies over the list.
+/// school name is cut off instead of changing the height, which never changes:
+/// the new entries have a pill of their own above the list
+/// (`NewEntriesIndicator`), so the list does not jump when they come and go.
 ///
 /// With [floatingMaxWidth], as in wide windows, it is not a band from edge to
 /// edge but floats like the navigation and lines up with the content below it.
@@ -41,12 +41,9 @@ class DashboardAppHeader extends StatelessWidget
     this.floatingMaxWidth,
     this.showScrollUp,
     this.onScrollUp,
-    this.onShowNewEntries,
-    this.onDismissNewEntries,
   });
 
   static const double height = GlassHeaderMetrics.height;
-  static const double newEntriesHeight = 48;
 
   final double? floatingMaxWidth;
 
@@ -62,17 +59,9 @@ class DashboardAppHeader extends StatelessWidget
   /// Null while there is no list to scroll, which leaves out the button.
   final VoidCallback? onScrollUp;
 
-  /// Jumps to the next new entry. Null once it is in view.
-  final VoidCallback? onShowNewEntries;
-
-  /// Null without new entries, which leaves out their strip.
-  final VoidCallback? onDismissNewEntries;
-
   @override
   Size get preferredSize => Size.fromHeight(
-        height +
-            (floatingMaxWidth == null ? 0 : DesignTokens.gutter) +
-            (onDismissNewEntries == null ? 0 : newEntriesHeight),
+        height + (floatingMaxWidth == null ? 0 : DesignTokens.gutter),
       );
 
   @override
@@ -170,26 +159,10 @@ class DashboardAppHeader extends StatelessWidget
         ),
       ),
     );
-    final dismiss = onDismissNewEntries;
-    final band = dismiss == null
-        ? content
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              content,
-              _NewEntriesStrip(
-                horizontalPadding: floating
-                    ? GlassHeaderMetrics.floatingRowInset
-                    : GlassHeaderMetrics.rowInset,
-                onShow: onShowNewEntries,
-                onDismiss: dismiss,
-              ),
-            ],
-          );
     return GlassHeaderShell(
       surfaceKey: const Key('dashboard-app-header'),
       floatingMaxWidth: floatingMaxWidth,
-      child: band,
+      child: content,
     );
   }
 }
@@ -275,58 +248,6 @@ class GlassHeaderShell extends StatelessWidget {
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// The way to the new entries, and to dismiss them.
-class _NewEntriesStrip extends StatelessWidget {
-  const _NewEntriesStrip({
-    required this.horizontalPadding,
-    required this.onShow,
-    required this.onDismiss,
-  });
-
-  final double horizontalPadding;
-  final VoidCallback? onShow;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SizedBox(
-      key: const Key('dashboard-new-entries'),
-      height: DashboardAppHeader.newEntriesHeight,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Flexible(
-              child: FilledButton.icon(
-                key: const Key('dashboard-show-new-entries'),
-                onPressed: onShow,
-                style: glassControlStyle(Theme.of(context).colorScheme),
-                icon: const Icon(
-                  Icons.keyboard_double_arrow_down_rounded,
-                  size: 20,
-                ),
-                label: Text(
-                  l10n.text('dashboard.newEntries'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-            HeaderDiscButton(
-              key: const Key('dashboard-dismiss-new-entries'),
-              tooltip: l10n.text('dashboard.banner.dismiss'),
-              icon: Icons.close_rounded,
-              onPressed: onDismiss,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

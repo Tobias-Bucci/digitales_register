@@ -55,6 +55,7 @@ import 'package:dr/ui/glass_surface.dart';
 import 'package:dr/ui/grade_colors.dart';
 import 'package:dr/ui/last_fetched_overlay.dart';
 import 'package:dr/ui/linkified_text.dart';
+import 'package:dr/ui/new_entries_indicator.dart';
 import 'package:dr/ui/no_internet.dart';
 import 'package:dr/ui/readable_content.dart';
 import 'package:dr/ui/settings_page_new.dart'
@@ -138,10 +139,27 @@ class _DaysWidgetState extends State<DaysWidget> {
   Map<String, DateTime> _gradeDeadlineOverrides = <String, DateTime>{};
   int _gradeDeadlineCount = 2;
 
-  bool _afterFirstFrame = false;
-
+  /// The new and changed entries that the user has not reached yet, and those
+  /// in the middle of the view. Both only steer where the pill leads and when
+  /// scrolling counts as having seen an entry.
   final List<int> _targets = [];
   final List<int> _focused = [];
+
+  /// Every new or changed entry of the visible days, by its index in the list,
+  /// with what identifies it. It follows the store and nothing else, so the
+  /// pill for the new entries shows exactly while there is something new.
+  final Map<int, String> _unseen = {};
+
+  /// The entries whose pill the user dismissed. Marking them as seen removes
+  /// them from [_unseen] anyway; this only keeps the pill from coming back for
+  /// them should that fail, while new entries still bring it back.
+  final Set<String> _dismissed = {};
+
+  /// While the list moves to a new entry, so that taps do not pile up.
+  bool _jumping = false;
+  static const _jumpTimeout = Duration(seconds: 3);
+
+  final ValueNotifier<bool> _nextNewEntryAbove = ValueNotifier(false);
   final Map<int, int> _dayStartIndices = {};
   final Map<int, Homework> _homeworkIndexes = {};
   final Map<int, Day> _dayIndexes = {};
@@ -316,7 +334,12 @@ class _DaysWidgetState extends State<DaysWidget> {
     }
   }
 
-  double? _distanceToItem(int item) {
+  /// The offset at which [item] stands in the middle of the view, or as close
+  /// to it as the list can scroll. Null while it is not laid out.
+  ///
+  /// An entry near the end of the list can never reach the middle, and
+  /// without the limit it would never count as reached.
+  double? _revealOffset(int item) {
     final ctx = controller.tagMap[item]?.context;
     final renderObject = ctx?.findRenderObject();
     if (renderObject is RenderBox &&
@@ -324,12 +347,45 @@ class _DaysWidgetState extends State<DaysWidget> {
         renderObject.hasSize) {
       final viewport = RenderAbstractViewport.maybeOf(renderObject);
       if (viewport == null) return null;
-      var offsetToReveal = viewport.getOffsetToReveal(renderObject, 0.5).offset;
-      if (offsetToReveal < 0) offsetToReveal = 0;
-      final currentOffset = controller.offset;
-      return (offsetToReveal - currentOffset).abs();
+      final position = controller.position;
+      return viewport.getOffsetToReveal(renderObject, 0.5).offset.clamp(
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          );
     }
     return null;
+  }
+
+  double? _distanceToItem(int item) {
+    final offsetToReveal = _revealOffset(item);
+    if (offsetToReveal == null) return null;
+    return (offsetToReveal - controller.offset).abs();
+  }
+
+  /// Whether [item] lies above what is in view, for the arrow of the pill.
+  bool _isAbove(int item) {
+    final offsetToReveal = _revealOffset(item);
+    if (offsetToReveal != null) return offsetToReveal < controller.offset - 50;
+    // Not laid out: it is above if an entry after it is.
+    return controller.tagMap.keys.any((laidOut) => laidOut > item);
+  }
+
+  /// Where a tap on the pill leads: the first new entry not reached yet, else
+  /// one in view, which the tap then acknowledges.
+  int? _nextNewEntry() {
+    bool shown(int index) => !_dismissed.contains(_unseen[index]);
+    return _targets.where(shown).firstOrNull ??
+        _focused.where(shown).firstOrNull ??
+        _unseen.keys.where(shown).firstOrNull;
+  }
+
+  int get _newEntryCount =>
+      _unseen.values.where((key) => !_dismissed.contains(key)).length;
+
+  void _updateNextNewEntryDirection() {
+    final next = _nextNewEntry();
+    _nextNewEntryAbove.value =
+        next != null && controller.hasClients && _isAbove(next);
   }
 
   void _updateReachedHomeworks() {
@@ -343,7 +399,6 @@ class _DaysWidgetState extends State<DaysWidget> {
           highlightDuration: const Duration(milliseconds: 500),
           cancelExistHighlights: false,
         );
-        if (_targets.isEmpty) setState(() {});
       }
     }
     for (final focusedItem in _focused.toList()) {
@@ -367,6 +422,7 @@ class _DaysWidgetState extends State<DaysWidget> {
   void update() {
     _updateShowScrollUp();
     _updateReachedHomeworks();
+    _updateNextNewEntryDirection();
   }
 
   void _scheduleReachedHomeworksUpdate() {
@@ -436,6 +492,7 @@ class _DaysWidgetState extends State<DaysWidget> {
   void updateValues(List<Day> visibleDays) {
     _targets.clear();
     _focused.clear();
+    _unseen.clear();
     _dayStartIndices.clear();
     _homeworkIndexes.clear();
     _dayIndexes.clear();
@@ -445,18 +502,22 @@ class _DaysWidgetState extends State<DaysWidget> {
       _dayStartIndices[dayIndex] = index;
       if (day.deletedHomework.any((h) => h.isChanged)) {
         _targets.add(index);
+        _unseen[index] = 'deleted:${day.date.stripTime()}';
         _dayIndexes[index] = day;
       }
       index++;
       for (final hw in day.homework) {
         if (hw.isNew || hw.isChanged) {
           _targets.add(index);
+          _unseen[index] = '${hw.type.name}:${hw.id}';
         }
         _homeworkIndexes[index] = hw;
         index++;
       }
       dayIndex++;
     }
+    // What was marked as seen is gone for good; it may come back as new.
+    _dismissed.retainAll(_unseen.values);
   }
 
   @override
@@ -468,8 +529,6 @@ class _DaysWidgetState extends State<DaysWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       update();
-      _afterFirstFrame = true;
-      setState(() {});
     });
   }
 
@@ -478,6 +537,7 @@ class _DaysWidgetState extends State<DaysWidget> {
     controller.removeListener(update);
     controller.dispose();
     _showScrollUp.dispose();
+    _nextNewEntryAbove.dispose();
     super.dispose();
   }
 
@@ -520,9 +580,15 @@ class _DaysWidgetState extends State<DaysWidget> {
       return modern ? _modernTop(header) : header;
     }
     if (isLast) {
-      // The list view already ends above the navigation bar.
+      // The list view already ends above the navigation bar. In the new
+      // design, the last entry can also be scrolled clear of the pill.
       return SizedBox(
-        height: modern ? 72 : 160,
+        height: modern
+            ? 72 +
+                (_newEntryCount > 0
+                    ? NewEntriesIndicator.height + DesignTokens.gutter
+                    : 0)
+            : 160,
       );
     }
     if (n.isEven) {
@@ -622,10 +688,69 @@ class _DaysWidgetState extends State<DaysWidget> {
     );
   }
 
-  Future<void> _showNextNewEntry() => controller.scrollToIndex(
-        _targets.first,
-        preferPosition: AutoScrollPosition.middle,
-      );
+  /// Goes to the next new entry and acknowledges it, so that every tap gets
+  /// the pill one step further and the last one makes it go away. However the
+  /// scrolling ends, even if it does not reach the entry in time, the pill is
+  /// ready for the next tap again.
+  Future<void> _showNextNewEntry() async {
+    if (_jumping) return;
+    final target = _nextNewEntry();
+    if (target == null) return;
+    final day = _dayIndexes[target];
+    final homework = _homeworkIndexes[target];
+    final wasInView = _focused.contains(target);
+    _jumping = true;
+    try {
+      await controller
+          .scrollToIndex(target, preferPosition: AutoScrollPosition.middle)
+          .timeout(_jumpTimeout);
+      // An entry reached by scrolling lights up by itself, one that was
+      // already in view does not.
+      if (wasInView && mounted) {
+        unawaited(controller.highlight(
+          target,
+          highlightDuration: const Duration(milliseconds: 500),
+          cancelExistHighlights: false,
+        ));
+      }
+    } on TimeoutException {
+      // Acknowledged all the same, so that the pill cannot hang on it.
+    } catch (_) {
+      // Only a list that went away during the jump is expected here.
+      if (mounted) rethrow;
+    } finally {
+      _jumping = false;
+    }
+    if (day != null) {
+      widget.markDeletedHomeworkAsSeenCallback(day);
+    } else if (homework != null) {
+      widget.markAsSeenCallback(homework);
+    }
+  }
+
+  void _dismissNewEntries(List<Day> visibleDays) {
+    setState(() => _dismissed.addAll(_unseen.values));
+    _markVisibleAsSeen(visibleDays);
+  }
+
+  /// The pill for the new entries, or nothing while there are none.
+  Widget _newEntriesPill(List<Day> visibleDays, {required bool modern}) {
+    final count = _newEntryCount;
+    return ValueListenableBuilder<bool>(
+      valueListenable: _nextNewEntryAbove,
+      builder: (context, above, _) => AnimatedNewEntriesIndicator(
+        indicator: count == 0
+            ? null
+            : NewEntriesIndicator(
+                count: count,
+                modern: modern,
+                upward: above,
+                onShow: _showNextNewEntry,
+                onDismiss: () => _dismissNewEntries(visibleDays),
+              ),
+      ),
+    );
+  }
 
   PreferredSizeWidget _modernAppBar(List<Day> visibleDays) {
     final width = MediaQuery.sizeOf(context).width;
@@ -635,11 +760,6 @@ class _DaysWidgetState extends State<DaysWidget> {
       onRetry: widget.refreshNoInternet,
       showScrollUp: _showScrollUp,
       onScrollUp: visibleDays.isEmpty ? null : _scrollToTop,
-      onShowNewEntries:
-          _targets.isNotEmpty && _afterFirstFrame ? _showNextNewEntry : null,
-      onDismissNewEntries: _targets.isNotEmpty || _focused.isNotEmpty
-          ? () => _markVisibleAsSeen(visibleDays)
-          : null,
       // The same as on every other page (#140).
       floatingMaxWidth: glassHeaderFloatingWidth(width),
     );
@@ -819,6 +939,18 @@ class _DaysWidgetState extends State<DaysWidget> {
                 padding: EdgeInsets.only(top: top),
                 child: AnimatedLinearProgressIndicator(show: widget.vm.loading),
               ),
+              // Above the navigation, in reach of the thumb. Legacy has it
+              // with its floating buttons.
+              if (modern)
+                Positioned(
+                  left: DesignTokens.gutter,
+                  right: DesignTokens.gutter,
+                  bottom: MediaQuery.paddingOf(context).bottom +
+                      DesignTokens.gutter,
+                  child: Center(
+                    child: _newEntriesPill(visibleDays, modern: true),
+                  ),
+                ),
             ],
           );
         },
@@ -874,29 +1006,10 @@ class _DaysWidgetState extends State<DaysWidget> {
                     child: const Icon(Icons.arrow_upward_rounded),
                   ),
                 ),
-                if (_targets.isNotEmpty || _focused.isNotEmpty)
-                  FloatingActionButton(
-                    backgroundColor:
-                        Theme.of(context).colorScheme.errorContainer,
-                    foregroundColor:
-                        Theme.of(context).colorScheme.onErrorContainer,
-                    heroTag: null,
-                    onPressed: () {
-                      _markVisibleAsSeen(visibleDays);
-                    },
-                    mini: true,
-                    child: const Icon(Icons.close),
-                  ),
-                if (_targets.isNotEmpty && _afterFirstFrame)
-                  FloatingActionButton.extended(
-                    backgroundColor:
-                        Theme.of(context).colorScheme.primaryContainer,
-                    foregroundColor:
-                        Theme.of(context).colorScheme.onPrimaryContainer,
-                    icon: const Icon(Icons.keyboard_double_arrow_down_rounded),
-                    label: Text(l10n.text('dashboard.newEntries')),
-                    onPressed: _showNextNewEntry,
-                  ),
+                Padding(
+                  padding: EdgeInsets.only(top: _newEntryCount > 0 ? 8 : 0),
+                  child: _newEntriesPill(visibleDays, modern: false),
+                ),
               ],
             ),
       homeAppBar: modern

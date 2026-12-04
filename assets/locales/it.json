@@ -230,6 +230,8 @@
   "dashboard.filterDescription": "Scegli quali contenuti visualizzare.",
   "dashboard.filterDisabled": "{count} filtri disattivati.",
   "dashboard.newEntries": "Nuove voci",
+  "dashboard.newEntries.count.one": "1 nuova voce",
+  "dashboard.newEntries.count.other": "{count} nuove voci",
   "dashboard.noEntries": "Nessuna voce presente",
   "dashboard.noEntriesFavorite": "Nessuna voce per questa materia preferita",
   "dashboard.noConnectionReload": "Nessuna connessione - Ricarica",

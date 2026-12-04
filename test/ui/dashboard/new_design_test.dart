@@ -29,6 +29,7 @@ import 'package:dr/ui/days.dart';
 import 'package:dr/ui/glass_page.dart' show GlassPanel;
 import 'package:dr/ui/glass_surface.dart';
 import 'package:dr/ui/grades_subject_list.dart';
+import 'package:dr/ui/new_entries_indicator.dart';
 import 'package:dr/ui/notepad_mark.dart';
 import 'package:dr/ui/profile_menu.dart';
 import 'package:dr/ui/school_countdown_overview.dart';
@@ -1080,6 +1081,8 @@ void main() {
       );
 
       expect(find.text('Neue Beobachtung • Ma'), findsOneWidget);
+      // The entry is in view at once, and its highlight runs out.
+      await settleFor(tester, duration: const Duration(seconds: 1));
     });
 
     test('the kinds of the feed are recognized without case sensitivity', () {
@@ -1448,33 +1451,51 @@ void main() {
     });
   });
 
-  group('new entries strip', () {
-    final strip = find.byKey(const Key('dashboard-new-entries'));
-    final show = find.byKey(const Key('dashboard-show-new-entries'));
-    final dismiss = find.byKey(const Key('dashboard-dismiss-new-entries'));
+  group('new entries pill', () {
+    final pill = find.byKey(NewEntriesIndicator.pillKey);
+    final show = find.byKey(NewEntriesIndicator.showKey);
+    final dismiss = find.byKey(NewEntriesIndicator.dismissKey);
     final header = find.byKey(const Key('dashboard-app-header'));
     const newEntryId = 101;
 
-    // Only a day far down has a new entry, so that it starts out of view.
-    AppState newEntries() => _dashboardState(updates: (b) {
+    Day day(int offset, {bool isNew = false, List<Homework>? deleted}) =>
+        buildDay(
+          date: _today.add(Duration(days: offset)),
+          homework: [
+            buildHomework(
+              id: offset * 10 + 1,
+              title: 'Hausaufgabe',
+              label: 'Deutsch',
+              checkable: true,
+              isNew: isNew,
+            ),
+          ],
+          deletedHomework: deleted ?? const [],
+        );
+
+    AppState withDays(List<Day> days,
+            [void Function(AppStateBuilder)? updates]) =>
+        _dashboardState(updates: (b) {
           b.noInternet = false;
           b.dashboardState.future = true;
-          b.dashboardState.allDays = ListBuilder<Day>([
-            for (var day = 0; day < 20; day++)
-              buildDay(
-                date: _today.add(Duration(days: day)),
-                homework: [
-                  buildHomework(
-                    id: day * 10 + 1,
-                    title: 'Hausaufgabe',
-                    label: 'Deutsch',
-                    checkable: true,
-                    isNew: day == 10,
-                  ),
-                ],
-              ),
-          ]);
+          b.dashboardState.allDays = ListBuilder<Day>(days);
+          updates?.call(b);
         });
+
+    // Only a day far down has a new entry, so that it starts out of view.
+    AppState newEntries() => withDays([
+          for (var offset = 0; offset < 20; offset++)
+            day(offset, isNew: offset == 10),
+        ]);
+
+    bool stillNew(
+            Store<AppState, AppStateBuilder, AppActions> store, int offset) =>
+        store.state.dashboardState.allDays![offset].homework.single.isNew;
+
+    Future<void> expectNoDisabledButton(WidgetTester tester) async {
+      expect(tester.widget<TextButton>(show).onPressed, isNotNull);
+      expect(tester.widget<IconButton>(dismiss).onPressed, isNotNull);
+    }
 
     for (final window in const [
       Size(320, 640),
@@ -1483,26 +1504,30 @@ void main() {
       Size(1100, 800),
       Size(1920, 1080),
     ]) {
-      testWidgets('leaves the day controls free in a $window window',
+      testWidgets('floats above the navigation in a $window window',
           (tester) async {
         await _pumpDashboard(tester, newEntries(), size: window);
 
         expect(find.byType(FloatingActionButton), findsNothing);
-        final bounds = tester.getRect(header);
-        for (final control in [strip, show, dismiss]) {
-          final rect = tester.getRect(control);
-          expect(bounds.expandToInclude(rect), bounds);
+        expect(find.text('1 neuer Eintrag'), findsOneWidget);
+        await expectNoDisabledButton(tester);
+        // The header keeps its height, so the list does not jump.
+        expect(tester.getSize(header).height, DashboardAppHeader.height);
+        final rect = tester.getRect(pill);
+        expect(rect.top, greaterThan(tester.getRect(header).bottom));
+        expect(rect.width, lessThanOrEqualTo(NewEntriesIndicator.maxWidth));
+        final bar = find.byType(FloatingNavigationBar);
+        if (bar.evaluate().isNotEmpty) {
+          expect(rect.bottom, lessThanOrEqualTo(tester.getRect(bar).top));
+        } else {
+          expect(rect.bottom, lessThanOrEqualTo(window.height));
         }
-        // The list starts below the strip instead of passing through it at
-        // rest, also where the first day stands right under the header.
-        final firstDay = find.byKey(ValueKey('day-add-entry-$_today'));
-        expect(
-            tester.getRect(firstDay).top, greaterThanOrEqualTo(bounds.bottom));
       });
     }
 
-    testWidgets('goes to the new entry', (tester) async {
-      await _pumpDashboard(tester, newEntries(), size: const Size(412, 915));
+    testWidgets('goes to the new entry and acknowledges it', (tester) async {
+      final store = await _pumpDashboard(tester, newEntries(),
+          size: const Size(412, 915));
       final row = find.byKey(const ValueKey('compact-row-$newEntryId'));
       expect(row, findsNothing);
 
@@ -1512,36 +1537,299 @@ void main() {
       expect(row, findsOneWidget);
       expect(tester.getRect(row).top,
           greaterThanOrEqualTo(tester.getRect(header).bottom));
-      expect(tester.widget<FilledButton>(show).onPressed, isNull);
-      expect(dismiss, findsOneWidget);
+      expect(stillNew(store, 10), isFalse);
+      expect(pill, findsNothing);
     });
 
-    testWidgets('marks the entries as seen and goes away', (tester) async {
+    testWidgets('leads through several entries one tap at a time',
+        (tester) async {
+      final store = await _pumpDashboard(
+        tester,
+        withDays([
+          for (var offset = 0; offset < 20; offset++)
+            day(offset, isNew: offset == 6 || offset == 14),
+        ]),
+        size: const Size(412, 915),
+      );
+      expect(find.text('2 neue Einträge'), findsOneWidget);
+
+      await tester.tap(show);
+      await settleFor(tester, duration: const Duration(seconds: 3));
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+      await expectNoDisabledButton(tester);
+
+      await tester.tap(show);
+      await settleFor(tester, duration: const Duration(seconds: 3));
+      expect(stillNew(store, 6), isFalse);
+      expect(stillNew(store, 14), isFalse);
+      expect(pill, findsNothing);
+    });
+
+    // The bug of the greyed out button: an entry already in view in a list
+    // that cannot scroll could never be seen, and the button stayed disabled.
+    testWidgets('an entry already in view never leaves a disabled button',
+        (tester) async {
+      final store = await _pumpDashboard(
+        tester,
+        withDays([day(0, isNew: true), day(1)]),
+        size: const Size(412, 915),
+      );
+      await settleFor(tester, duration: const Duration(seconds: 1));
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+      await expectNoDisabledButton(tester);
+
+      await tester.tap(show);
+      await settleFor(tester, duration: const Duration(seconds: 1));
+
+      expect(stillNew(store, 0), isFalse);
+      expect(pill, findsNothing);
+    });
+
+    testWidgets('an entry at the very end counts as seen once passed',
+        (tester) async {
+      final store = await _pumpDashboard(
+        tester,
+        withDays([
+          for (var offset = 0; offset < 20; offset++)
+            day(offset, isNew: offset == 19),
+        ]),
+        size: const Size(412, 915),
+      );
+      final list = find.byType(Scrollable).first;
+
+      // Down to the end, where the last entry cannot reach the middle of the
+      // view, and back up.
+      await tester.fling(list, const Offset(0, -6000), 4000);
+      await settleFor(tester, duration: const Duration(seconds: 2));
+      await tester.drag(list, const Offset(0, 400));
+      await settleFor(tester, duration: const Duration(seconds: 1));
+
+      expect(stillNew(store, 19), isFalse);
+      expect(pill, findsNothing);
+    });
+
+    testWidgets('the close button acknowledges all and goes away',
+        (tester) async {
       final store = await _pumpDashboard(tester, newEntries(),
           size: const Size(412, 915));
-      expect(
-        tester.getSize(header).height,
-        DashboardAppHeader.height + DashboardAppHeader.newEntriesHeight,
-      );
 
       await tester.tap(dismiss);
       await settleFor(tester);
 
-      expect(store.state.dashboardState.allDays![10].homework.single.isNew,
-          isFalse);
-      expect(strip, findsNothing);
+      expect(stillNew(store, 10), isFalse);
+      expect(pill, findsNothing);
       expect(tester.getSize(header).height, DashboardAppHeader.height);
     });
 
-    testWidgets('has labels and full touch targets', (tester) async {
+    testWidgets('swiping acknowledges all as well', (tester) async {
+      final store = await _pumpDashboard(tester, newEntries(),
+          size: const Size(412, 915));
+
+      await tester.drag(pill, const Offset(300, 0));
+      await settleFor(tester, duration: const Duration(seconds: 1));
+
+      expect(tester.takeException(), isNull);
+      expect(stillNew(store, 10), isFalse);
+      expect(pill, findsNothing);
+    });
+
+    // The other half of the bug: the dashboard hands over copies of its days
+    // that leave out blacklisted entries, which the store never matched.
+    testWidgets('a deleted entry beside a hidden one can be acknowledged',
+        (tester) async {
+      final deleted = buildHomework(
+        id: 77,
+        title: 'Test',
+        label: 'Deutsch',
+        type: HomeworkType.gradeGroup,
+        deleted: true,
+        isChanged: true,
+      );
+      final store = await _pumpDashboard(
+        tester,
+        withDays([
+          buildDay(
+            date: _today,
+            homework: [
+              buildHomework(
+                  id: 5, label: 'Deutsch', type: HomeworkType.observation),
+              buildHomework(id: 6, label: 'Deutsch', checkable: true),
+            ],
+            deletedHomework: [deleted],
+          ),
+          day(1),
+        ], (b) {
+          b.dashboardState.blacklist =
+              ListBuilder<HomeworkType>([HomeworkType.observation]);
+        }),
+        size: const Size(412, 915),
+      );
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+
+      await tester.tap(dismiss);
+      await settleFor(tester);
+
+      expect(
+          store.state.dashboardState.allDays!.first.deletedHomework.single
+              .isChanged,
+          isFalse);
+      expect(pill, findsNothing);
+      // The highlight of the day, reached at once at the top, runs out.
+      await settleFor(tester, duration: const Duration(seconds: 1));
+    });
+
+    testWidgets('follows entries that arrive while it shows', (tester) async {
+      final store = await _pumpDashboard(tester, newEntries(),
+          size: const Size(412, 915));
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+
+      store.replaceState(store.state.rebuild((b) => b.dashboardState.allDays
+          .map((d) => d.date == _today.add(const Duration(days: 3))
+              ? d.rebuild((b) =>
+                  b.homework.map((h) => h.rebuild((b) => b..isChanged = true)))
+              : d)));
+      await settleFor(tester);
+      expect(find.text('2 neue Einträge'), findsOneWidget);
+
+      // A dismissal holds only for what it saw: what comes later shows again.
+      await tester.tap(dismiss);
+      await settleFor(tester);
+      expect(pill, findsNothing);
+      store.replaceState(store.state.rebuild((b) => b.dashboardState.allDays
+          .map((d) => d.date == _today.add(const Duration(days: 5))
+              ? d.rebuild((b) =>
+                  b.homework.map((h) => h.rebuild((b) => b..isNew = true)))
+              : d)));
+      await settleFor(tester);
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+    });
+
+    testWidgets('a swipe followed at once by a new entry leaves a new pill',
+        (tester) async {
+      final store = await _pumpDashboard(tester, newEntries(),
+          size: const Size(412, 915));
+
+      await tester.drag(pill, const Offset(300, 0));
+      // Until the swipe has dismissed it, then one frame into its fade-out.
+      while (stillNew(store, 10)) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 16));
+      store.replaceState(store.state.rebuild((b) => b.dashboardState.allDays
+          .map((d) => d.date == _today.add(const Duration(days: 5))
+              ? d.rebuild((b) =>
+                  b.homework.map((h) => h.rebuild((b) => b..isNew = true)))
+              : d)));
+      await settleFor(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('1 neuer Eintrag').hitTestable(), findsOneWidget);
+      await tester.tap(show);
+      await settleFor(tester, duration: const Duration(seconds: 3));
+      expect(stillNew(store, 5), isFalse);
+    });
+
+    // Seen is a state of the device: offline it works the same, and what is
+    // stored as new after a restart shows at once.
+    testWidgets('works offline, straight from the stored state',
+        (tester) async {
+      final store = await _pumpDashboard(
+        tester,
+        withDays([
+          for (var offset = 0; offset < 20; offset++)
+            day(offset, isNew: offset == 10),
+        ], (b) => b.noInternet = true),
+        size: const Size(412, 915),
+      );
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+      await expectNoDisabledButton(tester);
+
+      await tester.tap(show);
+      await settleFor(tester, duration: const Duration(seconds: 3));
+
+      expect(stillNew(store, 10), isFalse);
+      expect(pill, findsNothing);
+    });
+
+    testWidgets('a tap during the jump does not pile up', (tester) async {
+      final store = await _pumpDashboard(
+        tester,
+        withDays([
+          for (var offset = 0; offset < 20; offset++)
+            day(offset, isNew: offset == 6 || offset == 14),
+        ]),
+        size: const Size(412, 915),
+      );
+
+      await tester.tap(show);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(show, warnIfMissed: false);
+      await settleFor(tester, duration: const Duration(seconds: 3));
+
+      expect(stillNew(store, 6), isFalse);
+      expect(stillNew(store, 14), isTrue);
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+    });
+
+    testWidgets('has labels, a live region and full touch targets',
+        (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpDashboard(tester, newEntries(), size: const Size(320, 640));
 
-      expect(find.text('Neue Einträge'), findsOneWidget);
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
       expect(find.byTooltip('Ausblenden'), findsOneWidget);
       expect(tester.getSize(dismiss), const Size.square(48));
       expect(tester.getSize(show).height, 48);
+      expect(
+        tester.getSemantics(find.text('1 neuer Eintrag')),
+        matchesSemantics(
+          label: '1 neuer Eintrag',
+          isButton: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasFocusAction: true,
+        ),
+      );
       semantics.dispose();
+    });
+
+    testWidgets('can be reached and used with the keyboard', (tester) async {
+      final store = await _pumpDashboard(tester, newEntries(),
+          size: const Size(1100, 800));
+
+      final focus = Focus.of(tester.element(find.text('1 neuer Eintrag')));
+      focus.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settleFor(tester, duration: const Duration(seconds: 3));
+
+      expect(stillNew(store, 10), isFalse);
+    });
+
+    testWidgets('points up when the next entry is above', (tester) async {
+      await _pumpDashboard(
+        tester,
+        withDays([
+          for (var offset = 0; offset < 20; offset++)
+            day(offset, isNew: offset == 2),
+        ]),
+        size: const Size(412, 915),
+      );
+      expect(find.byIcon(Icons.arrow_upward_rounded), findsNothing);
+
+      // A jump, not a fling: an entry that passes the middle of the view
+      // counts as seen.
+      final position =
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      position.jumpTo(position.maxScrollExtent);
+      await settleFor(tester);
+
+      expect(
+          find.descendant(
+              of: pill, matching: find.byIcon(Icons.arrow_upward_rounded)),
+          findsOneWidget);
     });
 
     testWidgets('fits with large text', (tester) async {
@@ -1550,20 +1838,30 @@ void main() {
       await _pumpDashboard(tester, newEntries(), size: const Size(320, 640));
 
       expect(tester.takeException(), isNull);
-      expect(strip, findsOneWidget);
+      expect(pill, findsOneWidget);
     });
 
-    testWidgets('Legacy keeps its floating buttons', (tester) async {
-      await _pumpDashboard(
+    testWidgets('Legacy has it with its floating buttons', (tester) async {
+      final store = await _pumpDashboard(
         tester,
         newEntries(),
         size: const Size(800, 915),
         newDesign: false,
       );
 
-      expect(strip, findsNothing);
-      expect(find.text('Neue Einträge'), findsOneWidget);
-      expect(find.byType(FloatingActionButton), findsNWidgets(2));
+      expect(find.byType(FloatingNavigationBar), findsNothing);
+      expect(find.text('1 neuer Eintrag'), findsOneWidget);
+      expect(tester.widget<Material>(pill).color,
+          Theme.of(tester.element(pill)).colorScheme.primaryContainer);
+      await expectNoDisabledButton(tester);
+
+      await tester.tap(dismiss);
+      await settleFor(tester);
+
+      expect(stillNew(store, 10), isFalse);
+      expect(pill, findsNothing);
+      // No lone close button is left behind.
+      expect(find.byIcon(Icons.close), findsNothing);
     });
   });
 

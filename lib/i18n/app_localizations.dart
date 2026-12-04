@@ -722,6 +722,10 @@ class AppLocalizations {
   String hiddenSubjectsLabel(int count) =>
       _counted('settings.grades.summary.hidden', count);
 
+  /// "3 neue Einträge": the new entries of the dashboard.
+  String newEntriesLabel(int count) =>
+      _counted('dashboard.newEntries.count', count);
+
   String missingCalendarEventsLabel(int count) =>
       _counted('settings.calendarSync.missing.count', count);
 

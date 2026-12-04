@@ -230,6 +230,8 @@
   "dashboard.filterDescription": "Wähle aus, welche Inhalte angezeigt werden.",
   "dashboard.filterDisabled": "{count} Filter deaktiviert.",
   "dashboard.newEntries": "Neue Einträge",
+  "dashboard.newEntries.count.one": "1 neuer Eintrag",
+  "dashboard.newEntries.count.other": "{count} neue Einträge",
   "dashboard.noEntries": "Keine Einträge vorhanden",
   "dashboard.noEntriesFavorite": "Keine Einträge für dieses Fokusfach",
   "dashboard.noConnectionReload": "Keine Verbindung - Neu laden",
