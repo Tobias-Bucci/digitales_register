@@ -2256,9 +2256,9 @@
     "semantic_hash": ""
   },
   "test/reminder_notifications_test.dart": {
-    "mtime": 1795190747.793503,
-    "seen": 1795806071.5559342,
-    "ast_hash": "85191b2620c5d343d43010ae75ecea72",
+    "mtime": 1796419558.7904942,
+    "seen": 1796419828.5244188,
+    "ast_hash": "568e3f176d4bdf8d31512a06459f8868",
     "semantic_hash": ""
   },
   "test/reminder_sync_test.dart": {
@@ -3144,9 +3144,9 @@
     "semantic_hash": ""
   },
   "lib/reminders/reminder_notifications.dart": {
-    "mtime": 1795190747.728035,
-    "seen": 1795806071.5556757,
-    "ast_hash": "39d2bb1d45eb9e2284ac000ff88ecf25",
+    "mtime": 1796419540.0933867,
+    "seen": 1796419828.5241413,
+    "ast_hash": "65c7b8909bc2aba55a1b7a7c6dc470a1",
     "semantic_hash": ""
   },
   "lib/reminders/reminder_schedule.dart": {
@@ -3396,15 +3396,15 @@
     "semantic_hash": ""
   },
   "flatpak-flutter.yml": {
-    "mtime": 1796417503.5543017,
-    "seen": 1796417905.8107293,
-    "ast_hash": "f4ee2792c376cdd9ed849d003a2f458d",
+    "mtime": 1796420343.2869146,
+    "seen": 1796420354.1663194,
+    "ast_hash": "367c39312ea0952a0d92cee1a89385f9",
     "semantic_hash": ""
   },
   "io.github.tobias_bucci.digitales_register.yml": {
-    "mtime": 1796417503.7833474,
-    "seen": 1796417905.810731,
-    "ast_hash": "2bc1eaf4dd9582eaa14e2b30d7792256",
+    "mtime": 1796420343.085286,
+    "seen": 1796420354.1663208,
+    "ast_hash": "add929788f08f1359fc2d4b289dc34a5",
     "semantic_hash": ""
   },
   "ios/PlanningWidgets/PlanningWidgets.swift": {
@@ -3474,9 +3474,9 @@
     "semantic_hash": ""
   },
   "pubspec.yaml": {
-    "mtime": 1796416823.485469,
-    "seen": 1796416897.9178326,
-    "ast_hash": "45ee7877fe4f995df44123499371a215",
+    "mtime": 1796419546.0442774,
+    "seen": 1796419828.5243092,
+    "ast_hash": "4aaa00c92c1c998e7ff35d158adda1fe",
     "semantic_hash": ""
   },
   "tool/build_ios_release.sh": {
@@ -4161,6 +4161,12 @@
     "mtime": 1796416814.0271556,
     "seen": 1796416897.918508,
     "ast_hash": "f82962c7ea3bbddba9e00b29bbbc0ffb",
+    "semantic_hash": ""
+  },
+  "lib/reminders/portal_notifications.dart": {
+    "mtime": 1796419587.5396452,
+    "seen": 1796419828.524139,
+    "ast_hash": "d1f574ad0d33198ab6b6d4442c3d27f4",
     "semantic_hash": ""
   }
 }
