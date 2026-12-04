@@ -92,22 +92,33 @@ class DesktopSecureStorage extends secure_storage.FlutterSecureStorage {
         encryptionCipher: HiveAesCipher(base64Decode(key)));
   }
 
+  /// How long the start waits for each keyring call.
+  ///
+  /// Inside the Flatpak the key comes through the Secret portal, which can
+  /// stay silent for good, for example while it waits for an unlock prompt
+  /// that never appears. Every storage access waits for the key, so without a
+  /// limit the app stays on its launch screen forever (#186). The limit still
+  /// leaves time to type the password into a visible unlock prompt.
+  static const keyringTimeout = Duration(seconds: 15);
+
+  static Future<String?> _readKey(Directory homeDirectory, File keyFile) =>
+      readDatabaseKey(homeDirectory, keyFile, keyring: _PluginKeyring());
+
   /// Returns the database key, or null when it is locked in an unreachable
   /// keyring. Only a keyring that answers "not found" gets a new key.
-  static Future<String?> _readKey(Directory homeDirectory, File keyFile) async {
+  @visibleForTesting
+  static Future<String?> readDatabaseKey(
+    Directory homeDirectory,
+    File keyFile, {
+    required DatabaseKeyring keyring,
+    Duration timeout = keyringTimeout,
+  }) async {
     if (await keyFile.exists()) {
       return (await keyFile.readAsString()).trim();
     }
-    final BiometricStorageFile keyring;
     String? key;
     try {
-      keyring = await BiometricStorage().getStorage(
-        "",
-        options: StorageFileInitOptions(
-          authenticationRequired: false,
-        ),
-      );
-      key = await keyring.read();
+      key = await _limited(keyring.read(), timeout);
     } catch (error) {
       if (!_isKeyringUnavailable(error)) rethrow;
       if (await _hasDatabase(homeDirectory)) return null;
@@ -116,7 +127,7 @@ class DesktopSecureStorage extends secure_storage.FlutterSecureStorage {
     if (key != null) return key;
     key = base64UrlEncode(Hive.generateSecureKey());
     try {
-      await keyring.write(key);
+      await _limited(keyring.write(key), timeout);
     } catch (error) {
       if (!_isKeyringUnavailable(error)) rethrow;
       return _createKeyFile(homeDirectory, keyFile, key: key);
@@ -124,11 +135,23 @@ class DesktopSecureStorage extends secure_storage.FlutterSecureStorage {
     return key;
   }
 
+  static Future<T> _limited<T>(Future<T> call, Duration timeout) =>
+      call.timeout(timeout, onTimeout: () {
+        // Without this line a silent keyring leaves no trace in the output
+        // of `flatpak run`. It names no account or key.
+        debugPrint('The keyring did not answer within ${timeout.inSeconds} s; '
+            'continuing without it.');
+        throw TimeoutException('The keyring did not answer', timeout);
+      });
+
   /// Linux desktops without a Secret Service (e.g. minimal setups or a
-  /// Raspberry Pi) report D-Bus errors such as ServiceUnknown here.
+  /// Raspberry Pi) report D-Bus errors such as ServiceUnknown here; a Secret
+  /// portal that never answers runs into [keyringTimeout].
   static bool _isKeyringUnavailable(Object error) =>
       HostPlatform.isLinux &&
-      (error is PlatformException || error is AuthException);
+      (error is PlatformException ||
+          error is AuthException ||
+          error is TimeoutException);
 
   static Future<bool> _hasDatabase(Directory homeDirectory) =>
       File("${homeDirectory.path}/database.hive").exists();
@@ -253,4 +276,29 @@ class DesktopSecureStorage extends secure_storage.FlutterSecureStorage {
 
   @override
   secure_storage.WebOptions get webOptions => throw UnimplementedError();
+}
+
+/// The keyring entry that holds the key of the desktop database.
+@visibleForTesting
+abstract interface class DatabaseKeyring {
+  Future<String?> read();
+  Future<void> write(String key);
+}
+
+/// The entry in the system keyring (libsecret; the Secret portal in the
+/// Flatpak).
+class _PluginKeyring implements DatabaseKeyring {
+  Future<BiometricStorageFile>? _file;
+
+  Future<BiometricStorageFile> _open() =>
+      _file ??= BiometricStorage().getStorage(
+        "",
+        options: StorageFileInitOptions(authenticationRequired: false),
+      );
+
+  @override
+  Future<String?> read() async => (await _open()).read();
+
+  @override
+  Future<void> write(String key) async => (await _open()).write(key);
 }
