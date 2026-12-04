@@ -380,16 +380,16 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://pub.dev/api/archives/crypto-3.0.6.tar.gz",
-        "sha256": "1e445881f28f22d6140f181e07737b22f1e099a5e1ff94b0af2f9e4a463f4855",
+        "url": "https://pub.dev/api/archives/crypto-3.0.8.tar.gz",
+        "sha256": "e3626ae6270383c9e3a549f34c9e4cd26c09ae6a9adaab2bf4737a00340efdc4",
         "strip-components": 0,
-        "dest": ".pub-cache/hosted/pub.dev/crypto-3.0.6"
+        "dest": ".pub-cache/hosted/pub.dev/crypto-3.0.8"
     },
     {
         "type": "inline",
-        "contents": "1e445881f28f22d6140f181e07737b22f1e099a5e1ff94b0af2f9e4a463f4855",
+        "contents": "e3626ae6270383c9e3a549f34c9e4cd26c09ae6a9adaab2bf4737a00340efdc4",
         "dest": ".pub-cache/hosted-hashes/pub.dev",
-        "dest-filename": "crypto-3.0.6.sha256"
+        "dest-filename": "crypto-3.0.8.sha256"
     },
     {
         "type": "archive",
@@ -912,16 +912,16 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://pub.dev/api/archives/hive-2.2.3.tar.gz",
-        "sha256": "8dcf6db979d7933da8217edcec84e9df1bdb4e4edc7fc77dbd5aa74356d6d941",
+        "url": "https://pub.dev/api/archives/hive_ce-2.24.0.tar.gz",
+        "sha256": "03ac73b673f98f48d7a3c364bb0b646a88f931240453e0f389ffcc0e18c5379f",
         "strip-components": 0,
-        "dest": ".pub-cache/hosted/pub.dev/hive-2.2.3"
+        "dest": ".pub-cache/hosted/pub.dev/hive_ce-2.24.0"
     },
     {
         "type": "inline",
-        "contents": "8dcf6db979d7933da8217edcec84e9df1bdb4e4edc7fc77dbd5aa74356d6d941",
+        "contents": "03ac73b673f98f48d7a3c364bb0b646a88f931240453e0f389ffcc0e18c5379f",
         "dest": ".pub-cache/hosted-hashes/pub.dev",
-        "dest-filename": "hive-2.2.3.sha256"
+        "dest-filename": "hive_ce-2.24.0.sha256"
     },
     {
         "type": "archive",
@@ -1034,6 +1034,20 @@
         "contents": "dfd5a80599cf0165756e3181807ed3e77daf6dd4137caaad72d0b7931597650b",
         "dest": ".pub-cache/hosted-hashes/pub.dev",
         "dest-filename": "io-1.0.5.sha256"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://pub.dev/api/archives/isolate_channel-0.6.2.tar.gz",
+        "sha256": "bd56e1bb2787bed914158c2696943dc7254732bfea2c207aafca6bc930580fd4",
+        "strip-components": 0,
+        "dest": ".pub-cache/hosted/pub.dev/isolate_channel-0.6.2"
+    },
+    {
+        "type": "inline",
+        "contents": "bd56e1bb2787bed914158c2696943dc7254732bfea2c207aafca6bc930580fd4",
+        "dest": ".pub-cache/hosted-hashes/pub.dev",
+        "dest-filename": "isolate_channel-0.6.2.sha256"
     },
     {
         "type": "archive",
@@ -1948,20 +1962,6 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://pub.dev/api/archives/tuple-2.0.2.tar.gz",
-        "sha256": "a97ce2013f240b2f3807bcbaf218765b6f301c3eff91092bcfa23a039e7dd151",
-        "strip-components": 0,
-        "dest": ".pub-cache/hosted/pub.dev/tuple-2.0.2"
-    },
-    {
-        "type": "inline",
-        "contents": "a97ce2013f240b2f3807bcbaf218765b6f301c3eff91092bcfa23a039e7dd151",
-        "dest": ".pub-cache/hosted-hashes/pub.dev",
-        "dest-filename": "tuple-2.0.2.sha256"
-    },
-    {
-        "type": "archive",
-        "archive-type": "tar-gzip",
         "url": "https://pub.dev/api/archives/typed_data-1.4.0.tar.gz",
         "sha256": "f9049c039ebfeb4cf7a7104a675823cd72dba8297f264b6637062516699fa006",
         "strip-components": 0,
@@ -1972,19 +1972,6 @@
         "contents": "f9049c039ebfeb4cf7a7104a675823cd72dba8297f264b6637062516699fa006",
         "dest": ".pub-cache/hosted-hashes/pub.dev",
         "dest-filename": "typed_data-1.4.0.sha256"
-    },
-    {
-        "type": "git",
-        "url": "https://github.com/miDeb/uni_links.git",
-        "commit": "7d9c079b9b07e2eac5f1d25a08b40e7f0c5c6cf0",
-        "dest": ".pub-cache/git/uni_links-7d9c079b9b07e2eac5f1d25a08b40e7f0c5c6cf0"
-    },
-    {
-        "type": "shell",
-        "commands": [
-            "mkdir -p .pub-cache/git/cache/uni_links-bf276a069c8a9cc18a48d6e5d95d9c7096b96f74",
-            "cp -rf .pub-cache/git/uni_links-7d9c079b9b07e2eac5f1d25a08b40e7f0c5c6cf0/.git/* .pub-cache/git/cache/uni_links-bf276a069c8a9cc18a48d6e5d95d9c7096b96f74"
-        ]
     },
     {
         "type": "archive",

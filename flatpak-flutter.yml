@@ -47,7 +47,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/Tobias-Bucci/digitales_register.git
-        commit: eeb8792d0e7f086561ae4e3b13b81b0362d89a19
+        commit: 4bc16cb9ae6e219d980179ba3c3074dee7ab107f
 
       - type: git
         url: https://github.com/flutter/flutter.git
