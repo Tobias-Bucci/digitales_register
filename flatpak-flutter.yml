@@ -13,8 +13,7 @@ finish-args:
   - --socket=wayland
   - --device=dri
   - --share=network
-  # Reminders show desktop notifications while the app runs (#98, #99).
-  - --talk-name=org.freedesktop.Notifications
+  # Reminders use the notification portal, which needs no permission (#186).
 
 modules:
   - name: digitales_register
@@ -47,7 +46,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/Tobias-Bucci/digitales_register.git
-        commit: 4bc16cb9ae6e219d980179ba3c3074dee7ab107f
+        commit: fbcec00bafccc8e87777070ce161d2c92dd0b04a
 
       - type: git
         url: https://github.com/flutter/flutter.git

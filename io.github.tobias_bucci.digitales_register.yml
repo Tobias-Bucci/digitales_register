@@ -19,7 +19,6 @@ finish-args:
   - --socket=wayland
   - --device=dri
   - --share=network
-  - --talk-name=org.freedesktop.Notifications
 modules:
   - name: digitales_register
     buildsystem: simple
@@ -48,7 +47,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/Tobias-Bucci/digitales_register.git
-        commit: 4bc16cb9ae6e219d980179ba3c3074dee7ab107f
+        commit: fbcec00bafccc8e87777070ce161d2c92dd0b04a
       - generated/sources/pubspec.json
     modules:
       - generated/modules/flutter-sdk-3.47.7.json
