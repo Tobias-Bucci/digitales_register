@@ -551,10 +551,7 @@ class _BarItemState extends State<_BarItem> {
             padding: const EdgeInsets.all(1.5),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(
-                color: scheme.outlineVariant,
-                width: 1,
-              ),
+              border: Border.all(color: scheme.outlineVariant),
             ),
             child: ProfileAvatar(
               imageUrl: widget.userIcon,

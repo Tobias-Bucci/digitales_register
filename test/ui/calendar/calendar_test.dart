@@ -507,7 +507,9 @@ void main() {
     );
     await settleFor(tester);
 
-    expect(find.text('Italienisch'), findsOneWidget);
+    // The card goes by the built-in abbreviation of Italienisch (#185), in
+    // its title and its circle (#184).
+    expect(find.text('Ita'), findsNWidgets(2));
     expect(find.text('Selbst erstellt'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

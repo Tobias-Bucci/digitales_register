@@ -516,7 +516,17 @@ void main() {
 
           _expectPicture(tester);
           final picture = find.byKey(ProfileAvatar.pictureKey);
-          expect(tester.getSize(picture), const Size.square(32));
+          // A thin ring keeps the picture apart from the bar (#185): the
+          // picture fills its inside, 1.5 px of gap and 1 px of border.
+          expect(tester.getSize(picture), const Size.square(29));
+          expect(
+            tester.getSize(find
+                .ancestor(
+                    of: find.byType(ProfileAvatar),
+                    matching: find.byType(Container))
+                .first),
+            const Size.square(34),
+          );
           expect(
             find.ancestor(of: picture, matching: find.byType(Opacity)),
             findsNothing,
