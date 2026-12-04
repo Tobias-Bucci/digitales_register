@@ -547,11 +547,21 @@ class _BarItemState extends State<_BarItem> {
     final destination = widget.destination;
     final onLens = widget.nearness > 0.5;
     final icon = destination == AppDestination.profile
-        ? ProfileAvatar(
-            imageUrl: widget.userIcon,
-            identity: widget.user,
-            size: 32,
-            showProgress: false,
+        ? Container(
+            padding: const EdgeInsets.all(1.5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: scheme.outlineVariant,
+                width: 1,
+              ),
+            ),
+            child: ProfileAvatar(
+              imageUrl: widget.userIcon,
+              identity: widget.user,
+              size: 29,
+              showProgress: false,
+            ),
           )
         : _withBadge(
             context,

@@ -42,6 +42,7 @@ class CalendarCardContainer extends StatelessWidget {
         if (state == null) return const SizedBox.shrink();
         return CalendarCard(
           hour: state.hour,
+          subjectNick: state.subjectNick,
           theme: state.theme,
           selected: state.selected,
           onOpenFile: actions.calendarActions.onOpenFile.call,
@@ -58,6 +59,11 @@ class CalendarCardContainer extends StatelessWidget {
           return null;
         }
         final CalendarHour hour = mergedDay.hours[hourIndex];
+        final subjectNick = state.settingsState.subjectNicks.entries
+            .where((entry) =>
+                entry.key.toLowerCase() == hour.subject.toLowerCase())
+            .map((entry) => entry.value)
+            .firstOrNull;
         final theme = state.settingsState.subjectThemes[hour.subject] ??
             SubjectTheme(
               (SubjectThemeBuilder b) => b
@@ -66,6 +72,7 @@ class CalendarCardContainer extends StatelessWidget {
             );
         return CalendarCardViewModel(
           hour: hour,
+          subjectNick: subjectNick,
           theme: theme,
           selected: state.calendarState.selection?.date == day &&
               state.calendarState.selection?.hour == hour.fromHour,
@@ -78,6 +85,7 @@ class CalendarCardContainer extends StatelessWidget {
 
 class CalendarCardViewModel {
   final CalendarHour hour;
+  final String? subjectNick;
   final SubjectTheme theme;
   final bool selected;
   final bool noInternet;
@@ -85,6 +93,7 @@ class CalendarCardViewModel {
   const CalendarCardViewModel({
     required this.noInternet,
     required this.hour,
+    required this.subjectNick,
     required this.theme,
     required this.selected,
   });
@@ -94,11 +103,12 @@ class CalendarCardViewModel {
     return identical(this, other) ||
         other is CalendarCardViewModel &&
             other.hour == hour &&
+            other.subjectNick == subjectNick &&
             other.theme == theme &&
             other.selected == selected &&
             other.noInternet == noInternet;
   }
 
   @override
-  int get hashCode => Object.hash(hour, theme, selected, noInternet);
+  int get hashCode => Object.hash(hour, subjectNick, theme, selected, noInternet);
 }
