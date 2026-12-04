@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "test/ui/dashboard/new_design_test.dart": {
-    "mtime": 1796407372.6740563,
-    "seen": 1796407453.2908354,
-    "ast_hash": "9e655c25dca0811bd310c09bfce88b1c",
+    "mtime": 1796407592.076344,
+    "seen": 1796408455.544078,
+    "ast_hash": "856d7a5a110e96b59143f39986e85284",
     "semantic_hash": ""
   },
   "test/ui/dashboard/school_countdown_overview_test.dart": {

@@ -1,7 +1,7 @@
 # Graph Report - digitales_register  (2026-12-04)
 
 ## Corpus Check
-- 686 files · ~589,763 words
+- 686 files · ~589,851 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: .hive 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8a0caf44`
+- Built from commit: `06be3b73`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2071,13 +2071,13 @@ Nodes (10): After the release, Android (Google Play), Before every release, iOS 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `StatelessWidget` connect `StatelessWidget` to `Settings Page Logic`, `Auth Layout & Tokens`, `package:dr/app_state.dart`, `Login & Accounts UI`, `exam_calendar_page.dart`, `settings_subpages_new_design_test.dart`, `Design Tokens (Glass)`, `Class Register Page`, `package:dr/app_state.dart`, `absences_page.dart`, `Calendar Week View`, `new_design_test.dart`, `Server Notification Center`, `dart:async`, `Certificate Page`, `Glass Page Layout`, `Compact Day List`, `Grades Subject List`, `exam_timeline.dart`, `Absence Group Container`, `_`, `server_notification_center_new.dart`, `absence.dart`, `settings_page.dart`, `day_items.dart`, `homework_summary_page.dart`, `server_notification_popup.dart`, `app_navigation.dart`, `main.dart`, `calendar_card.dart`, `ui/calendar.dart`, `sorted_grades_widget.dart`, `ui/messages.dart`, `messages_new.dart`, `calendar_actions.dart`, `profile_new.dart`, `List`, `dashboard_event_banner.dart`, `grade_calculator.dart`, `class_register_page_new.dart`, `intro_tour.dart`, `calendar_detail.dart`, `course_materials_page.dart`, `dashboard_edit_mode.dart`, `middleware/grades.dart`, `grades_tools_new_design_test.dart`, `target_grade_calculator.dart`, `package:flutter/material.dart`, `telemetry_capabilities.dart`, `course_materials_new_design_test.dart`, `grades_overview.dart`, `export_page_new.dart`, `days_container.dart`, `grades_panels.dart`, `int get`, `middleware/calendar.dart`, `biometric_app_lock_android_test.dart`, `grades_page_new.dart`, `school_countdown_overview.dart`, `target_grade_calculator_new.dart`, `course_materials_page_new.dart`, `calendar_detail_container.dart`, `support/test_harness.dart`, `string`, `package:dr/theme/app_palette.dart`, `glass_segmented_control.dart`, `account_switch_test.dart`, `_`, `int get`, `grades_page_container.dart`, `grades_new_design_test.dart`, `sorted_grades_container.dart`, `exam_timeline.dart`, `login_page.dart`, `profile_new_design_test.dart`, `int get`, `system_pages.dart`, `grade_colors.dart`, `notifications_page_container.dart`, `absences_new_design_test.dart`, `committed_deleteable.dart`, `@visibleForTesting`, `exam_timeline.dart`, `export_container.dart`, `privacy_test_mocks.dart`, `certificate_new_design_test.dart`, `calendar_sync_page.dart`, `exam_calendar_new_design_test.dart`, `notification_filter_test.dart`, `app_resume_test.dart`, `auth_redesign_test.dart`, `grade_calculator_new.dart`, `reminder_entry.dart`, `ui/certificate.dart`, `assessment_reminders_test.dart`, `announcement_poll_test.dart`, `last_fetched_overlay.dart`, `package:flutter/material.dart`, `new_entries_indicator.dart`, `server_poll_page.dart`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **What connects `locale`, `_translations`, `delegate` to the rest of the system?**
   _8762 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `middleware.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.025974025974025976 - nodes in this community are weakly interconnected._
 - **Why does `_` connect `Domain Models (Absences, Homework)` to `App State Selectors`, `package:dr/app_state.dart`, `reducer/messages.dart`, `package:dr/app_state.dart`, `dashboard_actions.dart`, `package:dr/app_state.dart`, `dart:async`, `calendar_detail_container.dart`, `support/test_harness.dart`, `local_reminder_assessments.dart`, `absence.dart`, `reducer/grades.dart`, `grades_actions.dart`, `calendar_actions.dart`, `Win32Window`, `int get`, `analytics_service.dart`, `exam_timeline.dart`, `login_page.dart`, `grade_weight_policy_test.dart`, `notifications_page_container.dart`, `telemetry_capabilities.dart`, `notification_feed.dart`, `serializers.dart`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `Domain Models (Absences, Homework)` be split into smaller, more focused modules?**
   _Cohesion score 0.011904761904761904 - nodes in this community are weakly interconnected._
 - **Why does `_` connect `Design Tokens (Glass)` to `Design Token Palette`, `State`, `grades_page_new.dart`, `new_design_test.dart`, `course_materials_page_new.dart`, `Glass Page Layout`, `app_popup_button.dart`, `absence.dart`, `package:dr/theme/app_palette.dart`, `export_review_test.dart`, `app_launch_animation.dart`, `account_switch_test.dart`, `calendar_actions.dart`, `int get`, `poll_storage_test.dart`, `profile_picture.dart`, `diagnostics_service_test.dart`, `CustomPainter`, `profile_new_design_test.dart`, `package:flutter/material.dart`, `iOS Planning Widgets`, `@visibleForTesting`, `exam_timeline.dart`?**
