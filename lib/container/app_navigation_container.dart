@@ -17,6 +17,7 @@
 
 import 'package:dr/actions/app_actions.dart';
 import 'package:dr/app_state.dart';
+import 'package:dr/container/active_account_container.dart';
 import 'package:dr/container/profile_menu_container.dart';
 import 'package:dr/dashboard_events.dart';
 import 'package:dr/diagnostics_service.dart';
@@ -99,7 +100,7 @@ class AppNavigationContainer extends StatelessWidget {
 
   Widget _build(BuildContext context, {required bool profileOpen}) {
     return StoreConnection<AppState, AppActions,
-        (int, String?, ProfileIdentity)>(
+        (int, String?, ProfileIdentity, String?)>(
       connect: (state) => (
         unreadMessageCount(state),
         buildProfilePictureUrl(
@@ -110,6 +111,7 @@ class AppNavigationContainer extends StatelessWidget {
           name: state.config?.fullName ?? state.loginState.username,
           account: state.loginState.username,
         ),
+        activeAccountNameOf(state),
       ),
       builder: (context, vm, actions) {
         // Profile and its pages open on top of the current page.
@@ -124,6 +126,7 @@ class AppNavigationContainer extends StatelessWidget {
                 unreadMessages: vm.$1,
                 userIcon: vm.$2,
                 user: vm.$3,
+                accountName: vm.$4,
               )
             : FloatingNavigationBar(
                 selected: selected,
@@ -131,6 +134,7 @@ class AppNavigationContainer extends StatelessWidget {
                 unreadMessages: vm.$1,
                 userIcon: vm.$2,
                 user: vm.$3,
+                accountName: vm.$4,
               );
       },
     );

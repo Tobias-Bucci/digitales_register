@@ -170,8 +170,13 @@ String _destinationLabel(
   AppLocalizations l10n,
   AppDestination destination,
   int unreadMessages,
+  String? accountName,
 ) {
   final label = l10n.text(destination.labelKey);
+  if (destination == AppDestination.profile && accountName != null) {
+    // The avatar is on every page; its label says whose it is (#182).
+    return l10n.text('sidebar.profile.account', args: {'name': accountName});
+  }
   return destination == AppDestination.messages && unreadMessages > 0
       ? l10n.text('sidebar.messages.unread',
           args: {'label': label, 'count': '$unreadMessages'})
@@ -209,6 +214,7 @@ class _DestinationTrack extends StatelessWidget {
     required this.unreadMessages,
     required this.userIcon,
     required this.user,
+    required this.accountName,
   });
 
   final Axis axis;
@@ -217,6 +223,9 @@ class _DestinationTrack extends StatelessWidget {
   final int unreadMessages;
   final String? userIcon;
   final ProfileIdentity? user;
+
+  /// The signed-in account while several are saved, see `activeAccountNameOf`.
+  final String? accountName;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +240,8 @@ class _DestinationTrack extends StatelessWidget {
           destination: destination,
           selected: destination == selected,
           nearness: nearness,
-          label: _destinationLabel(l10n, destination, unreadMessages),
+          label:
+              _destinationLabel(l10n, destination, unreadMessages, accountName),
           unreadMessages: unreadMessages,
           userIcon: userIcon,
           user: user,
@@ -251,6 +261,7 @@ class FloatingNavigationBar extends StatelessWidget {
     required this.unreadMessages,
     required this.userIcon,
     this.user,
+    this.accountName,
   });
 
   final AppDestination selected;
@@ -258,6 +269,9 @@ class FloatingNavigationBar extends StatelessWidget {
   final int unreadMessages;
   final String? userIcon;
   final ProfileIdentity? user;
+
+  /// The signed-in account while several are saved, see `activeAccountNameOf`.
+  final String? accountName;
 
   @override
   Widget build(BuildContext context) {
@@ -325,6 +339,7 @@ class FloatingNavigationBar extends StatelessWidget {
                       unreadMessages: unreadMessages,
                       userIcon: userIcon,
                       user: user,
+                      accountName: accountName,
                     ),
                   ),
                 ),
@@ -634,6 +649,7 @@ class AppNavigationRail extends StatelessWidget {
     required this.unreadMessages,
     required this.userIcon,
     this.user,
+    this.accountName,
   });
 
   final AppDestination selected;
@@ -641,6 +657,9 @@ class AppNavigationRail extends StatelessWidget {
   final int unreadMessages;
   final String? userIcon;
   final ProfileIdentity? user;
+
+  /// The signed-in account while several are saved, see `activeAccountNameOf`.
+  final String? accountName;
 
   @override
   Widget build(BuildContext context) {
@@ -670,6 +689,7 @@ class AppNavigationRail extends StatelessWidget {
                   unreadMessages: unreadMessages,
                   userIcon: userIcon,
                   user: user,
+                  accountName: accountName,
                 ),
               ),
             ),

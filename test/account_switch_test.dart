@@ -138,6 +138,75 @@ void main() {
     expect(restarted.state.loginState.otherAccounts.toList(), ['a']);
   });
 
+  group('switch feedback (#182)', () {
+    (String?, String?)? openAccount(AppState state) => state.loginState.loggedIn
+        ? (state.url, state.loginState.username)
+        : null;
+
+    test('switching from one signed-in account to another names the new one',
+        () async {
+      wrapper = AccountWrapper();
+      final store = createStore(withMiddleware: true);
+      addTearDown(store.dispose);
+      Future<void> signIn(String user) =>
+          store.actions.loginActions.login(LoginPayload((b) => b
+            ..user = user
+            ..pass = 'password-$user'
+            ..url = 'https://example.org'
+            ..fromStorage = false));
+      await signIn('a');
+      await store.actions.loginActions.addAccount();
+      await signIn('b');
+
+      final previous = openAccount(store.state);
+      expect(previous, ('https://example.org', 'b'));
+      await store.actions.loginActions.selectAccount(0);
+      expect(store.state.loginState.username, 'a');
+      // AccountWrapper gives every account the full name 'Test'.
+      expect(switchedAccountName(previous, store.state), 'Test');
+      // Nothing to confirm when the same account is open as before.
+      expect(
+          switchedAccountName(openAccount(store.state), store.state), isNull);
+    });
+
+    test('choosing an account on the sign-in screen is no switch', () async {
+      await secureStorage.write(
+          key: 'login',
+          value: jsonEncode({
+            ...account('a'),
+            'otherAccounts': [account('b')],
+          }));
+      final store = createStore(
+          withMiddleware: true,
+          initialState:
+              AppState((b) => b.settingsState.noPasswordSaving = true));
+      addTearDown(store.dispose);
+      await store.actions.load();
+      final previous = openAccount(store.state);
+      expect(previous, isNull);
+      wrapper = AccountWrapper();
+      await store.actions.loginActions.selectAccount(1);
+      expect(store.state.loginState.username, 'b');
+      expect(switchedAccountName(previous, store.state), isNull);
+    });
+
+    test('a failed sign-in after selecting gets no switch message', () {
+      final failed = AppState((b) => b
+        ..url = 'https://example.org'
+        ..loginState.username = 'a'
+        ..loginState.loggedIn = false);
+      expect(switchedAccountName(('https://example.org', 'b'), failed), isNull);
+    });
+
+    test('names the account by its user name until the name has loaded', () {
+      final signedIn = AppState((b) => b
+        ..url = 'https://example.org'
+        ..loginState.username = 'a'
+        ..loginState.loggedIn = true);
+      expect(switchedAccountName(('https://example.org', 'b'), signedIn), 'a');
+    });
+  });
+
   test('a real demo login remains selectable without automatic startup sign-in',
       () async {
     wrapper = Wrapper()..safeMode = true;

@@ -24,6 +24,7 @@ import 'package:built_collection/built_collection.dart';
 import 'package:dr/actions/app_actions.dart';
 import 'package:dr/app_clock.dart';
 import 'package:dr/app_state.dart';
+import 'package:dr/container/active_account_container.dart';
 import 'package:dr/container/app_navigation_container.dart';
 import 'package:dr/container/dashboard_events_container.dart';
 import 'package:dr/container/dashboard_overview.dart';
@@ -1033,8 +1034,33 @@ class _DaysWidgetState extends State<DaysWidget> {
                   const Icon(Icons.dashboard_customize_outlined),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text(l10n.text('dashboard.title'),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    // With several accounts, which one is open (#182).
+                    child: ActiveAccountNameBuilder(
+                      builder: (context, accountName) {
+                        final title = Text(l10n.text('dashboard.title'),
+                            maxLines: 1, overflow: TextOverflow.ellipsis);
+                        if (accountName == null) return title;
+                        final theme = Theme.of(context);
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            title,
+                            Text(
+                              accountName,
+                              key: const Key('dashboard-legacy-account'),
+                              semanticsLabel: l10n.text('account.activeNamed',
+                                  args: {'name': accountName}),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),

@@ -132,12 +132,24 @@ class ProfileMenu extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            name ?? '?',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  name ?? '?',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              // Only where there is another account to tell
+                              // this one apart from (#182).
+                              if (otherAccounts.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                const _ActiveAccountBadge(),
+                              ],
+                            ],
                           ),
                           if (account != null)
                             Text(
@@ -164,6 +176,21 @@ class ProfileMenu extends StatelessWidget {
             label: l10n.text('sidebar.settings'),
             onTap: _closingFirst(context, showSettings),
           ),
+          if (otherAccounts.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.text('sidebar.switchAccount'),
+                  key: const Key('profile-menu-switch-heading'),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
           for (var index = 0; index < otherAccounts.length; index++)
             _MenuEntry(
               key: ValueKey('profile-menu-account-$index'),
@@ -200,6 +227,52 @@ class ProfileMenu extends StatelessWidget {
             onTap: () => _confirmLogout(context),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Marks the signed-in account in the menu. It says so in words and with a
+/// check mark, not by colour alone.
+class _ActiveAccountBadge extends StatelessWidget {
+  const _ActiveAccountBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      label: l10n.text('account.activeAccount'),
+      excludeSemantics: true,
+      child: DecoratedBox(
+        key: const Key('profile-menu-active-badge'),
+        decoration: ShapeDecoration(
+          color: scheme.primaryContainer,
+          shape: const StadiumBorder(),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 2, 8, 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.check_rounded,
+                size: 14,
+                color: scheme.onPrimaryContainer,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                l10n.text('account.active'),
+                maxLines: 1,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

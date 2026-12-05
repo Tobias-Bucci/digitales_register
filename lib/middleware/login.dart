@@ -531,6 +531,11 @@ Future<void> _selectAccount(
   ActionHandler next,
   Action<int> action,
 ) async {
+  // The account that was open, if any: choosing one on the sign-in screen is
+  // signing in, not switching.
+  final previous = api.state.loginState.loggedIn
+      ? (api.state.url, api.state.loginState.username)
+      : null;
   await next(action);
   final login = decodeStoredLogin(await secureStorage.read(key: 'login'));
   login["otherAccounts"] ??= <Object?>[];
@@ -559,6 +564,27 @@ Future<void> _selectAccount(
   login.remove(signedOutKey);
   await secureStorage.write(key: "login", value: json.encode(login));
   await _switchAccountSession(api, explicitSelection: true);
+  final switchedTo = switchedAccountName(previous, api.state);
+  if (switchedTo != null) {
+    // Says whose data the app shows now, with several children (#182).
+    showSnackBar(
+        await _loginText('account.switched', args: {'name': switchedTo}));
+  }
+}
+
+/// The name of the account that [state] has open after an account was
+/// selected while [previous] (server, user) was open, or null if nothing was
+/// switched: no account was open before (choosing one on the sign-in screen is
+/// signing in), the sign-in failed (that has its own message), or it is the
+/// same account.
+@visibleForTesting
+String? switchedAccountName((String?, String?)? previous, AppState state) {
+  final user = state.loginState.username;
+  if (previous == null || !state.loginState.loggedIn || user == null) {
+    return null;
+  }
+  if ((state.url, user) == previous) return null;
+  return state.config?.fullName ?? user;
 }
 
 Future<void> _switchAccountSession(

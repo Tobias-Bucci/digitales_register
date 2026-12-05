@@ -2426,7 +2426,13 @@ void main() {
       await _pumpDashboard(tester, profileState());
       await openMenu(tester);
 
-      expect(find.text('anna'), findsOneWidget);
+      // With several accounts the dashboard behind the menu names one too
+      // (#182), so look for the name in the menu only.
+      expect(
+        find.descendant(
+            of: find.byType(ProfileMenu), matching: find.text('anna')),
+        findsOneWidget,
+      );
       expect(
         find.text('anna · Franziskanergymnasium Bozen'),
         findsOneWidget,

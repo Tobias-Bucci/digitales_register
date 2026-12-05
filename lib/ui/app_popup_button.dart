@@ -203,26 +203,31 @@ class _AppPopupButtonState<T> extends State<AppPopupButton<T>> {
             (entry) => PopupMenuItem<T>(
               value: entry.value,
               enabled: entry.enabled,
-              child: Row(
-                children: [
-                  if (entry.leading != null) ...[
-                    entry.leading!,
-                    const SizedBox(width: 10),
+              // The check mark below, for screen readers: in the account
+              // menu of the sidebar, the account that is open (#182).
+              child: Semantics(
+                selected: entry.value == widget.selectedValue,
+                child: Row(
+                  children: [
+                    if (entry.leading != null) ...[
+                      entry.leading!,
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: Text(
+                        entry.label,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
+                    if (entry.value == widget.selectedValue)
+                      Icon(
+                        Icons.check_rounded,
+                        size: 18,
+                        color: selectedIconColor,
+                      ),
                   ],
-                  Expanded(
-                    child: Text(
-                      entry.label,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  ),
-                  if (entry.value == widget.selectedValue)
-                    Icon(
-                      Icons.check_rounded,
-                      size: 18,
-                      color: selectedIconColor,
-                    ),
-                ],
+                ),
               ),
             ),
           )

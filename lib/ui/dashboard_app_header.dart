@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
+import 'package:dr/container/active_account_container.dart';
 import 'package:dr/container/notification_icon_container.dart';
 import 'package:dr/i18n/app_localizations.dart';
 import 'package:dr/ui/glass_surface.dart';
@@ -24,8 +25,9 @@ import 'package:dr/ui/server_notifications/server_notification_popup.dart'
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
-/// The slim header of the new design: app logo, school and app name. A long
-/// school name is cut off instead of changing the height, which never changes:
+/// The slim header of the new design: app logo, school and app name, or with
+/// several saved accounts the name of the signed-in one and the school. A long
+/// name is cut off instead of changing the height, which never changes:
 /// the new entries have a pill of their own above the list
 /// (`NewEntriesIndicator`), so the list does not jump when they come and go.
 ///
@@ -96,34 +98,52 @@ class DashboardAppHeader extends StatelessWidget
             Expanded(
               child: Semantics(
                 header: true,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (schoolName != null)
-                      Text(
-                        schoolName!,
-                        key: const Key('dashboard-header-school'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                        ),
-                      ),
-                    Text(
-                      appName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: schoolName == null
-                          ? theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700)
-                          : theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                // With several accounts, the child comes first: siblings share
+                // the school, so it alone does not tell them apart (#182).
+                child: ActiveAccountNameBuilder(
+                  builder: (context, accountName) {
+                    final title = accountName ?? schoolName;
+                    final subtitle =
+                        accountName == null ? appName : schoolName ?? appName;
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (title != null)
+                          Text(
+                            title,
+                            key: Key(accountName == null
+                                ? 'dashboard-header-school'
+                                : 'dashboard-header-account'),
+                            semanticsLabel: accountName == null
+                                ? null
+                                : l10n.text('account.activeNamed',
+                                    args: {'name': accountName}),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
                               height: 1.2,
                             ),
-                    ),
-                  ],
+                          ),
+                        Text(
+                          subtitle,
+                          key: accountName != null && schoolName != null
+                              ? const Key('dashboard-header-school')
+                              : null,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: title == null
+                              ? theme.textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700)
+                              : theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  height: 1.2,
+                                ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
