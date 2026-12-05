@@ -55,6 +55,8 @@ const _sameInBothLanguages = {
   'settings.theme.amoled',
   'sidebar.dashboard',
   'sidebar.profile',
+  // A product name.
+  'teachino.title',
   'tutorial.settings.title',
 };
 

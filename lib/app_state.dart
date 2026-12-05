@@ -264,6 +264,10 @@ abstract class Config implements Built<Config, ConfigBuilder> {
 
   int? get currentSemesterMaybe;
   bool get isStudentOrParent;
+
+  /// The link of the register's sidebar that opens Teachino; null when the
+  /// school does not use it. It names the school, not the user.
+  String? get teachinoLaunchUrl;
   static Serializer<Config> get serializer => _$configSerializer;
 
   factory Config([Function(ConfigBuilder b)? updates]) = _$Config;

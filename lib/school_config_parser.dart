@@ -18,6 +18,7 @@
 
 import 'package:dr/app_state.dart';
 import 'package:dr/star_rating.dart';
+import 'package:dr/teachino/teachino_parsing.dart';
 import 'package:dr/util.dart';
 
 /// Reads the [Config] of the signed-in user from the HTML of the register
@@ -45,7 +46,8 @@ Config parseSchoolConfig(String source) {
         ..imgSource = imgSource
         ..competenceStarsScale = _readCompetenceStarsScale(source)
         ..currentSemesterMaybe = currentSemesterMaybe
-        ..isStudentOrParent = isStudentOrParent,
+        ..isStudentOrParent = isStudentOrParent
+        ..teachinoLaunchUrl = findTeachinoLaunchUrl(source),
     );
   });
 }

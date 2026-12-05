@@ -88,6 +88,9 @@ import 'package:dr/state_persistence_service.dart';
 import 'package:dr/stored_login.dart';
 import 'package:dr/study_data/study_data_migration.dart';
 import 'package:dr/study_data/study_data_service.dart';
+import 'package:dr/teachino/teachino_api.dart';
+import 'package:dr/teachino/teachino_models.dart';
+import 'package:dr/teachino/teachino_repository.dart';
 import 'package:dr/theme_controller.dart';
 import 'package:dr/ui/debug_page.dart';
 import 'package:dr/ui/dialog.dart';
@@ -142,6 +145,7 @@ part 'runtime_cache.dart';
 part 'session.dart';
 part 'settings.dart';
 part 'study_data.dart';
+part 'teachino.dart';
 
 late FlutterSecureStorage secureStorage;
 final AppStatePersistenceService statePersistenceService =

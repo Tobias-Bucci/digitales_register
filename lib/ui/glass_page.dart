@@ -762,6 +762,7 @@ class GlassTile extends StatelessWidget {
     this.trailing,
     required this.onTap,
     this.enabled = true,
+    this.leading,
   });
 
   static const _shape = RoundedRectangleBorder(
@@ -769,6 +770,9 @@ class GlassTile extends StatelessWidget {
   );
 
   final IconData icon;
+
+  /// Shown in place of [icon], such as a badge in the colors of a course.
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -827,7 +831,7 @@ class GlassTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 32),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: scheme.primary),
+            leading ?? Icon(icon, size: 20, color: scheme.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Column(

@@ -563,6 +563,7 @@ void main() {
         'homeworkSummaryCache': LocalDataCategory.appOwnedCache,
         'classRegisterCache': LocalDataCategory.appOwnedCache,
         'courseMaterialsCache': LocalDataCategory.appOwnedCache,
+        'teachinoStudentCodes': LocalDataCategory.appOwnedCache,
         'gradeDeadlineOverrides': LocalDataCategory.userCreated,
         'studyData': LocalDataCategory.userCreated,
         'studyFiles': LocalDataCategory.userCreated,

@@ -32,6 +32,7 @@ enum Pages {
   settings,
   debug,
   extras,
+  teachino,
 }
 
 // This allows tests to just include the routingMiddleware

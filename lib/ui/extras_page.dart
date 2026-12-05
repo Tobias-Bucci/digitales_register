@@ -29,6 +29,7 @@ class ExtrasPage extends StatelessWidget {
     required this.showCertificate,
     required this.showAbsences,
     required this.showCourseMaterials,
+    this.showTeachino,
   });
 
   final VoidCallback showClassRegister,
@@ -36,6 +37,9 @@ class ExtrasPage extends StatelessWidget {
       showCertificate,
       showAbsences,
       showCourseMaterials;
+
+  /// Opens Teachino; null hides the entry, as for a school without it.
+  final VoidCallback? showTeachino;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +80,14 @@ class ExtrasPage extends StatelessWidget {
         subtitle: l10n.text('extras.courseMaterials.subtitle'),
         onTap: showCourseMaterials,
       ),
+      if (showTeachino case final showTeachino?)
+        _ExtrasEntry(
+          key: const Key('extras-teachino'),
+          icon: Icons.school_outlined,
+          title: l10n.text('teachino.title'),
+          subtitle: l10n.text('extras.teachino.subtitle'),
+          onTap: showTeachino,
+        ),
     ];
     return GlassPage(
       header: GlassPageHeader(

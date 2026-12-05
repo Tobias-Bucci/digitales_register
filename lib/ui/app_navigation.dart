@@ -69,7 +69,8 @@ AppDestination destinationOf(Pages page) => switch (page) {
       Pages.classRegister ||
       Pages.courseMaterials ||
       Pages.homeworkSummary ||
-      Pages.certificate =>
+      Pages.certificate ||
+      Pages.teachino =>
         AppDestination.extras,
       Pages.settings || Pages.debug => AppDestination.profile,
     };
@@ -92,7 +93,8 @@ bool isExtrasChild(Pages page) => switch (page) {
       Pages.classRegister ||
       Pages.courseMaterials ||
       Pages.homeworkSummary ||
-      Pages.certificate =>
+      Pages.certificate ||
+      Pages.teachino =>
         true,
       _ => false,
     };

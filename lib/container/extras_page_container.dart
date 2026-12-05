@@ -18,7 +18,10 @@
 import 'package:dr/actions/app_actions.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/container/sidebar_container.dart';
+import 'package:dr/main.dart';
+import 'package:dr/middleware/middleware.dart';
 import 'package:dr/ui/extras_page.dart';
+import 'package:dr/ui/teachino/teachino_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_built_redux/flutter_built_redux.dart';
 
@@ -27,15 +30,30 @@ class ExtrasPageContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      StoreConnection<AppState, AppActions, bool>(
-        // The entries depend on nothing that changes while the page is open.
-        connect: (_) => true,
-        builder: (context, _, actions) => ExtrasPage(
+      StoreConnection<AppState, AppActions, String?>(
+        // Only the Teachino entry depends on the account: its school's link.
+        connect: (state) =>
+            teachinoSupported ? state.config?.teachinoLaunchUrl : null,
+        builder: (context, teachinoLaunchUrl, actions) => ExtrasPage(
           showClassRegister: showClassRegisterPage,
           showHomeworkSummary: showHomeworkSummaryPage,
           showCertificate: actions.routingActions.showCertificate.call,
           showAbsences: actions.routingActions.showAbsences.call,
           showCourseMaterials: showCourseMaterialsPage,
+          showTeachino: teachinoLaunchUrl == null
+              ? null
+              : () => showTeachinoPage(teachinoLaunchUrl),
         ),
       );
+}
+
+/// Opens the Teachino courses of the account, below Extras.
+void showTeachinoPage(String launchUrl) {
+  scaffoldKey!.currentState!.selectContentWidget(
+    TeachinoCoursesPage(
+      key: UniqueKey(),
+      dataSource: teachinoDataSource(launchUrl: launchUrl),
+    ),
+    Pages.teachino,
+  );
 }
