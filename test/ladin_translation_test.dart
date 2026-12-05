@@ -60,32 +60,7 @@ const _sameInBothLanguages = {
 
 /// Still German in lld.json and waiting for a native speaker (#163). Remove a
 /// key once it is translated.
-const _awaitingLadinTranslation = {
-  'dashboard.customize.absenceCount',
-  'dashboard.customize.empty',
-  'dashboard.customize.hint',
-  'dashboard.customize.loading',
-  'dashboard.customize.offline',
-  'dashboard.customize.remove',
-  'dashboard.customize.reorder',
-  'dashboard.customize.reset',
-  'dashboard.customize.title',
-  'dashboard.customize.unavailable',
-  'dashboard.customize.widthAutomatic',
-  'dashboard.customize.widthFull',
-  'dashboard.customize.widthHalf',
-  'dashboard.customize.widthHint',
-  'grades.forecast.stable',
-  'privacyCategory.diagnostics.title',
-  'privacyCategory.usage.title',
-  'privacyConsent.cancel',
-  'privacyConsent.customize',
-  'privacyConsent.save',
-  'privacyDetails.revocation.title',
-  'privacyDetails.school.title',
-  'privacySettings.disabled',
-  'privacySettings.enabled',
-};
+const _awaitingLadinTranslation = <String>{};
 
 Map<String, dynamic> _catalog(String language) =>
     jsonDecode(File('assets/locales/$language.json').readAsStringSync())
