@@ -47,6 +47,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/fonts.dart';
 import '../../support/test_harness.dart';
 
 final _today = UtcDateTime(2026, 10, 20);
@@ -209,6 +210,26 @@ void main() {
   tearDown(resetTestState);
 
   group('compact day list', () {
+    testWidgets('sets the date larger only where it fits', (tester) async {
+      await loadRoboto(tester);
+      double headingSize() => tester
+          .widget<Text>(find.descendant(
+            of: find.byKey(ValueKey('day-heading-$_today')),
+            matching: find.byType(Text),
+          ))
+          .style!
+          .fontSize!;
+
+      await _pumpDashboard(tester, _dashboardState());
+      expect(headingSize(), 18);
+      await _finish(tester);
+
+      // Too narrow for the larger date: it keeps the size of titleMedium.
+      await _pumpDashboard(tester, _dashboardState(),
+          size: const Size(320, 640));
+      expect(headingSize(), 16);
+    });
+
     testWidgets('separates days by a line only between them', (tester) async {
       await _pumpDashboard(tester, _dashboardState());
       // A single day has nothing to be separated from.

@@ -57,6 +57,47 @@ const _rowGap = 4.0;
 /// to the date and the add button.
 const _shortProgressBelowWidth = 380.0;
 
+/// The date above the entries of a day: a step above the 16 of `titleMedium`,
+/// so the days stand out from the rows below them.
+const _dayHeadingFontSize = 18.0;
+
+/// The date of a day in its heading, at [_dayHeadingFontSize] where it fits.
+///
+/// A long date such as "Morgen, Donnerstag 10. Dezember" does not fit at that
+/// size next to the progress on a phone; it then keeps the 16 of
+/// `titleMedium` instead of losing its month to the ellipsis.
+class _DayHeadingText extends StatelessWidget {
+  const _DayHeadingText(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context)
+        .textTheme
+        .titleMedium
+        ?.copyWith(fontWeight: FontWeight.w600);
+    final large = base?.copyWith(fontSize: _dayHeadingFontSize);
+    return LayoutBuilder(builder: (context, constraints) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: large),
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout();
+      final fits = painter.width <= constraints.maxWidth;
+      painter.dispose();
+      return Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: fits ? large : base,
+      );
+    });
+  }
+}
+
 /// The quiet line between two days of the compact list.
 ///
 /// A hairline as wide as the rows that fades out towards both ends, so it
@@ -182,13 +223,9 @@ class CompactDayWidget extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(
+                  child: _DayHeadingText(
                     l10n.dashboardDayHeading(day.date),
                     key: ValueKey('day-heading-${day.date}'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
                 if (showLastFetched)
