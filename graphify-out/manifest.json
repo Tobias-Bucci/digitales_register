@@ -4044,9 +4044,9 @@
     "semantic_hash": ""
   },
   "test/ladin_translation_test.dart": {
-    "mtime": 1795634132.7227776,
-    "seen": 1795806071.5559013,
-    "ast_hash": "4c3d161ae929b79b6325a22f1c1b397e",
+    "mtime": 1796493993.102278,
+    "seen": 1796494260.1605575,
+    "ast_hash": "48139ffebcc19e4859c225149fb276ba",
     "semantic_hash": ""
   },
   "test/parse_skip_test.dart": {
