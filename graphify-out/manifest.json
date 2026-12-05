@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "lib/ui/compact_day_list.dart": {
-    "mtime": 1796412964.1836889,
-    "seen": 1796413077.328013,
-    "ast_hash": "4d9a79551166a5897fd66065b8de7fb8",
+    "mtime": 1796497656.6815577,
+    "seen": 1796497804.405014,
+    "ast_hash": "867fba0e80da821321ab89895c5d16a9",
     "semantic_hash": ""
   },
   "lib/ui/controlled_text_builder.dart": {
@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "test/ui/dashboard/new_design_test.dart": {
-    "mtime": 1796480484.5614014,
-    "seen": 1796480528.1248739,
-    "ast_hash": "2aec1fc76ec13939245ba5dc9b4a923e",
+    "mtime": 1796497661.4126625,
+    "seen": 1796497804.4053526,
+    "ast_hash": "c9e98dcf3b5beb46bd87c7def0a09294",
     "semantic_hash": ""
   },
   "test/ui/dashboard/school_countdown_overview_test.dart": {
