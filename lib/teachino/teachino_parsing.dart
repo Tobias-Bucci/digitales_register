@@ -20,17 +20,32 @@
 // not recognise, so the callers decide what that means.
 //
 // Only the hosts and shapes seen in the traffic of the web client are
-// accepted: a code or token is never sent to a host that is not Teachino's.
+// accepted: a code is never sent to a host that is not Teachino's.
 
 import 'dart:convert';
 
-import 'package:dr/teachino/teachino_models.dart';
+import 'package:flutter/foundation.dart';
 
 /// The host of Teachino's API: the sign-in links and the GraphQL endpoint.
 const teachinoApiHost = 'api.app.teachino.io';
 
-/// The host of Teachino's web app, where the redirects with tokens lead.
+/// The host of Teachino's web app, where the sign-in address leads.
 const teachinoAppHost = 'app.teachino.io';
+
+/// Where the register's login page sends the user back to Teachino (step 1).
+@immutable
+class TeachinoRegisterLogin {
+  const TeachinoRegisterLogin({
+    required this.clientId,
+    required this.redirectUrl,
+  });
+
+  final String clientId;
+  final String redirectUrl;
+
+  @override
+  String toString() => 'TeachinoRegisterLogin(<redacted>)';
+}
 
 /// Whether [uri] is an HTTPS address on [host], without user info.
 bool isTeachinoUri(Uri uri, String host) =>
@@ -170,142 +185,4 @@ Uri? parseOAuthCodeResponse(Object? response) {
   final code = parseLooseQuery(uri.query)?['code'];
   if (code == null || code.isEmpty) return null;
   return uri;
-}
-
-/// Step 3: the address with the code redirects to Teachino's app with the
-/// courses of the student and the token that opens them:
-/// `https://app.teachino.io/embed/student/courses/?...&courses=<json>&token=<token>`.
-///
-/// [now] decides the expiry when the token does not tell it.
-TeachinoLaunch? parseCoursesRedirect(
-  Uri location, {
-  required DateTime now,
-  Duration fallbackLifetime = const Duration(minutes: 30),
-}) {
-  if (!isTeachinoUri(location, teachinoAppHost)) return null;
-  final query = parseLooseQuery(location.query, rawPlus: const {'token'});
-  if (query == null) return null;
-  final token = query['token']?.trim();
-  if (token == null || token.isEmpty || token.contains(RegExp(r'\s'))) {
-    return null;
-  }
-  final rawCourses = query['courses'];
-  final courses = <TeachinoCourseRef>[];
-  if (rawCourses != null && rawCourses.trim().isNotEmpty) {
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(rawCourses);
-    } on FormatException {
-      return null;
-    }
-    if (decoded is! List) return null;
-    final seen = <String>{};
-    for (final item in decoded) {
-      if (item is! Map) continue;
-      final course = TeachinoCourseRef.fromJson(item);
-      if (course != null && seen.add(course.key)) courses.add(course);
-    }
-  }
-  final tenant = query['tenant_id']?.trim();
-  final school = query['school']?.trim();
-  final expiresAt = teachinoTokenExpiry(token);
-  return TeachinoLaunch(
-    token: token,
-    tenantId: tenant == null || tenant.isEmpty ? null : tenant,
-    school: school == null || school.isEmpty ? null : school,
-    courses: courses,
-    expiresAt: expiresAt != null && expiresAt.isAfter(now)
-        ? expiresAt
-        : now.add(fallbackLifetime),
-  );
-}
-
-/// When the token of step 3 expires, read from its payload
-/// (`<base64url(JSON)>.<signature>`, field `expiresAt` in milliseconds).
-///
-/// The token is opaque to the app: null whenever it does not have exactly
-/// that shape.
-DateTime? teachinoTokenExpiry(String token) {
-  final parts = token.split('.');
-  if (parts.length != 2 || parts[0].isEmpty) return null;
-  try {
-    final payload =
-        utf8.decode(base64Url.decode(base64Url.normalize(parts[0])));
-    final decoded = jsonDecode(payload);
-    if (decoded is! Map) return null;
-    final expiresAt = decoded['expiresAt'];
-    // DateTime reaches no further than 8.64e15 milliseconds.
-    if (expiresAt is! num ||
-        !expiresAt.isFinite ||
-        expiresAt <= 0 ||
-        expiresAt > 8640000000000000) {
-      return null;
-    }
-    return DateTime.fromMillisecondsSinceEpoch(expiresAt.toInt(), isUtc: true);
-  } on FormatException {
-    return null;
-  }
-}
-
-/// Step 4: switching to a course redirects to the course in Teachino's app
-/// with a short-lived login token:
-/// `https://app.teachino.io/c/<accessCode>/?&altCodes=...&loginToken=<token>`.
-TeachinoCourseSwitch? parseSwitchRedirect(Uri location) {
-  if (!isTeachinoUri(location, teachinoAppHost)) return null;
-  final segments =
-      location.pathSegments.where((segment) => segment.isNotEmpty).toList();
-  if (segments.length != 2 || segments[0] != 'c' || segments[1].isEmpty) {
-    return null;
-  }
-  final query = parseLooseQuery(location.query, rawPlus: const {'loginToken'});
-  final loginToken = query?['loginToken']?.trim();
-  if (loginToken == null ||
-      loginToken.isEmpty ||
-      loginToken.contains(RegExp(r'\s'))) {
-    return null;
-  }
-  return TeachinoCourseSwitch(accessCode: segments[1], loginToken: loginToken);
-}
-
-/// The address of step 4 for [course], with the [launch] of step 3.
-Uri teachinoSwitchUri(TeachinoLaunch launch, TeachinoCourseRef course) {
-  // The web client sends the tenant as both tenant and school.
-  final tenant = launch.tenantId ?? launch.school ?? '';
-  final school = launch.school ?? tenant;
-  final parameters = <String, String>{
-    'tenant_id': tenant,
-    'school': school,
-    'class_id': course.classId,
-    'subject_id': course.subjectId,
-    'schoolyear': course.schoolyear,
-    'token': launch.token,
-  };
-  return Uri(
-    scheme: 'https',
-    host: teachinoApiHost,
-    path: '/digreg/student/switch',
-    query: parameters.entries
-        .map((e) =>
-            '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeComponent(e.value)}')
-        .join('&'),
-  );
-}
-
-/// A color of Teachino (`#rgb`, `#rrggbb` or `#rrggbbaa`) as ARGB, or null.
-int? parseTeachinoColor(Object? value) {
-  if (value is! String) return null;
-  var hex = value.trim();
-  if (!hex.startsWith('#')) return null;
-  hex = hex.substring(1);
-  if (!RegExp(r'^[0-9a-fA-F]+$').hasMatch(hex)) return null;
-  if (hex.length == 3) {
-    hex = hex.split('').map((c) => '$c$c').join();
-  }
-  if (hex.length == 6) return 0xFF000000 | int.parse(hex, radix: 16);
-  if (hex.length == 8) {
-    final rgb = int.parse(hex.substring(0, 6), radix: 16);
-    final alpha = int.parse(hex.substring(6), radix: 16);
-    return (alpha << 24) | rgb;
-  }
-  return null;
 }

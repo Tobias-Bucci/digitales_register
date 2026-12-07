@@ -6,7 +6,6 @@ import 'package:dr/local_data_inventory.dart';
 import 'package:dr/middleware/middleware.dart' as middleware;
 import 'package:dr/middleware/middleware.dart';
 import 'package:dr/teachino/teachino_api.dart';
-import 'package:dr/teachino/teachino_models.dart';
 import 'package:dr/wrapper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,14 +63,6 @@ class _SchoolServer implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-const _course = TeachinoCourseRef(
-  name: '3. Gymnasium M',
-  teacherName: 'Teacher One',
-  classId: '775',
-  subjectId: '6',
-  schoolyear: '2026/2027',
-);
-
 void main() {
   late _SchoolServer school;
   late FakeTeachinoServer teachino;
@@ -92,20 +83,13 @@ void main() {
   setUp(() async {
     await bootstrapTestEnvironment();
     school = _SchoolServer();
-    teachino = FakeTeachinoServer(
-      registerBase: '$testServerUrl/v2/',
-      token: fakeToken(
-          expiresAtMs: DateTime.now()
-              .add(const Duration(hours: 12))
-              .millisecondsSinceEpoch),
-    );
+    teachino = FakeTeachinoServer(registerBase: '$testServerUrl/v2/');
     teachinoDioOverride =
         () => TeachinoApi.createDio()..httpClientAdapter = teachino;
     await signIn();
   });
 
   tearDown(() async {
-    resetTeachinoForTest();
     teachinoDioOverride = null;
     await resetTestState();
   });
@@ -120,11 +104,12 @@ void main() {
     expect(session.config.teachinoLaunchUrl, isNull);
   });
 
-  test('step 2 goes out on the register session of the account', () async {
-    final courses =
-        await teachinoDataSource(launchUrl: fakeLaunchUrl).loadCourses();
+  test('the sign-in address comes from the register session of the account',
+      () async {
+    final url = await teachinoSignInUrl(launchUrl: fakeLaunchUrl);
 
-    expect(courses, hasLength(2));
+    expect(url, fakeSignInUrl);
+    expect(teachinoRegisterBase(), Uri.parse('$testServerUrl/v2/'));
     final request = school.codeRequests.single;
     expect(request.method, 'POST');
     expect(request.data, {
@@ -133,59 +118,58 @@ void main() {
           'https://api.app.teachino.io/digreg/main?digreg_tenantid=$fakeTenant',
     });
     expect(request.headers['cookie'], contains('session=test'));
-    // Teachino never sees the register's cookie.
-    for (final r in teachino.requests) {
-      expect(r.options.headers['cookie'], isNull);
-    }
+    // Teachino never sees the register's cookie, and the app follows none
+    // of its redirects.
+    final launch = teachino.requests.single;
+    expect(launch.uri, Uri.parse(fakeLaunchUrl));
+    expect(launch.headers['cookie'], isNull);
+    expect(launch.followRedirects, isFalse);
   });
 
   test('a register that refuses the code is an error of the register',
       () async {
     school.codeAnswer = 500;
-    await expectLater(
-        teachinoDataSource(launchUrl: fakeLaunchUrl).loadCourses(),
+    await expectLater(teachinoSignInUrl(launchUrl: fakeLaunchUrl),
         throwsA(isA<TeachinoRegisterException>()));
   });
 
-  test('the student code goes to the secure storage of the account only',
-      () async {
-    await teachinoDataSource(launchUrl: fakeLaunchUrl)
-        .loadCourseContent(_course);
+  test('a launch link that Teachino refuses is a refused sign-in', () async {
+    teachino.status = 403;
+    await expectLater(teachinoSignInUrl(launchUrl: fakeLaunchUrl),
+        throwsA(isA<TeachinoAuthException>()));
+    expect(school.codeRequests, isEmpty);
+  });
 
+  test('a link that is not Teachino is never requested', () async {
+    await expectLater(
+        teachinoSignInUrl(launchUrl: 'https://example.org/digreg/main?x=1'),
+        throwsA(isA<TeachinoNotAvailableException>()));
+    expect(teachino.requests, isEmpty);
+  });
+
+  test('a sign-in the app has left behind stays silent', () async {
+    final pending = expectLater(teachinoSignInUrl(launchUrl: fakeLaunchUrl),
+        throwsA(isA<StaleSessionException>()));
+    await signIn();
+    await pending;
+  });
+
+  test('the student codes of the native pages are deleted', () async {
     final scope = AccountScope(testServerUrl, 'user');
     final key = teachinoStudentCodesKey(scope);
     expect(key, isNot(contains('user')));
-    expect(key, isNot(contains('example')));
-    final stored = jsonDecode((await secureStorage.read(key: key))!) as Map;
-    expect(stored, {_course.key: fakeStudentCode});
+    await secureStorage.write(key: key, value: '{"course":"AAAAA-BBBBB"}');
 
-    // Deleting the data of the account takes it along.
+    await teachinoSignInUrl(launchUrl: fakeLaunchUrl);
+    await pumpEventQueue();
+    expect(await secureStorage.read(key: key), isNull);
+
+    // Deleting the data of an account still takes them along.
+    await secureStorage.write(key: key, value: '{"course":"AAAAA-BBBBB"}');
     await localDataInventory.deleteForAccount(
       LocalDataAccount(scope: scope, storageKey: 'unused'),
       LocalDataTrigger.deleteData,
     );
     expect(await secureStorage.read(key: key), isNull);
-  });
-
-  test('no student code is kept while saving of data is off', () async {
-    localDataPolicy.noDataSavingReader = () => true;
-    addTearDown(localDataPolicy.reset);
-    await teachinoDataSource(launchUrl: fakeLaunchUrl)
-        .loadCourseContent(_course);
-    expect(
-        await secureStorage.read(
-            key: teachinoStudentCodesKey(AccountScope(testServerUrl, 'user'))),
-        isNull);
-  });
-
-  test('another session starts over, the old one stays silent', () async {
-    final old = teachinoDataSource(launchUrl: fakeLaunchUrl);
-    await old.loadCourses();
-    await signIn();
-
-    await expectLater(old.loadCourses(), throwsA(isA<StaleSessionException>()));
-    expect(old.knownCourse(_course), isNull);
-    await teachinoDataSource(launchUrl: fakeLaunchUrl).loadCourses();
-    expect(school.codeRequests, hasLength(2));
   });
 }

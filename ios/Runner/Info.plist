@@ -27,6 +27,8 @@
 		<string>????</string>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Nimm ein Foto auf, um es in Teachino hochzuladen.</string>
 		<key>NSFaceIDUsageDescription</key>
 		<string>Biometrie wird verwendet, um die App sicher zu entsperren.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

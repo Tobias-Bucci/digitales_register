@@ -1,2 +1,3 @@
+"NSCameraUsageDescription" = "Scatta una foto per caricarla su Teachino.";
 "NSFaceIDUsageDescription" = "La biometria viene usata per sbloccare l’app in sicurezza.";
 "NSPhotoLibraryUsageDescription" = "Scegli una foto dalla tua libreria come immagine del profilo del registro.";

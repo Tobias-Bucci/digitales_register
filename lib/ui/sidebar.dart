@@ -43,6 +43,7 @@ class Sidebar extends StatelessWidget {
     required this.showClassRegister,
     required this.showCourseMaterials,
     required this.showHomeworkSummary,
+    this.showTeachino,
     required this.showCertificate,
     required this.showMessages,
     required this.showProfile,
@@ -71,6 +72,9 @@ class Sidebar extends StatelessWidget {
       logout,
       addAccount,
       removeCurrentAccount;
+
+  /// Opens Teachino; null hides the entry, as for a school without it.
+  final VoidCallback? showTeachino;
   final bool tabletMode, drawerExpanded, passwordSavingEnabled;
   final Pages currentSelected;
   final String? username, userIcon;
@@ -203,6 +207,14 @@ class Sidebar extends StatelessWidget {
           isSelected: currentSelected == Pages.courseMaterials,
           onPressed: showCourseMaterials,
         ),
+        if (showTeachino case final showTeachino?)
+          CollapsibleItem(
+            text: l10n.text('teachino.title'),
+            // The exam calendar already has the school icon here.
+            icon: Icons.cast_for_education_outlined,
+            isSelected: currentSelected == Pages.teachino,
+            onPressed: showTeachino,
+          ),
         CollapsibleItem(
           text: l10n.text('sidebar.homework'),
           icon: Icons.assignment_outlined,

@@ -78,6 +78,9 @@ dependencies:
   sqflite: 2.4.2
   timezone: ^0.11.2
   url_launcher: ^6.3.2
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
   workmanager: 0.9.0+3
 
 dependency_overrides:
@@ -118,6 +121,9 @@ dev_dependencies:
   # The fake browser of test/fixed_links_test.dart. url_launcher selects the
   # compatible version.
   url_launcher_platform_interface: any
+  # The fake web view of test/support/fake_web_view.dart. webview_flutter
+  # selects the compatible version.
+  webview_flutter_platform_interface: any
 
 flutter_icons:
   android: "launcher_icon"

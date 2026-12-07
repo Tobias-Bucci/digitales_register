@@ -146,6 +146,11 @@ Future<bool> _launch(Uri uri, {String? webWindowName}) async {
   }
 }
 
+/// Opens [uri] in the app the system chooses for it: the browser, the mail
+/// or phone app. Only for a web, mail or phone address its caller has
+/// checked. False if none could open it; the caller tells the user.
+Future<bool> launchCheckedUri(Uri uri) => _launch(uri, webWindowName: _newTab);
+
 /// Opens [link] in the system browser, if [parseExternalLink] accepts it.
 /// False if it is not a web address or the browser could not open it; the
 /// caller tells the user.

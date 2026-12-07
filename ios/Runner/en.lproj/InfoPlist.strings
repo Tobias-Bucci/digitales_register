@@ -1,2 +1,3 @@
+"NSCameraUsageDescription" = "Take a photo to upload it to Teachino.";
 "NSFaceIDUsageDescription" = "Biometrics are used to unlock the app securely.";
 "NSPhotoLibraryUsageDescription" = "Choose a photo from your library as your register profile picture.";

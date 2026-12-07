@@ -18,10 +18,11 @@
 import 'package:dr/actions/app_actions.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/container/sidebar_container.dart';
+import 'package:dr/external_links.dart';
 import 'package:dr/main.dart';
 import 'package:dr/middleware/middleware.dart';
 import 'package:dr/ui/extras_page.dart';
-import 'package:dr/ui/teachino/teachino_pages.dart';
+import 'package:dr/ui/teachino/teachino_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_built_redux/flutter_built_redux.dart';
 
@@ -47,12 +48,15 @@ class ExtrasPageContainer extends StatelessWidget {
       );
 }
 
-/// Opens the Teachino courses of the account, below Extras.
+/// Opens Teachino's website for the account, signed in: below Extras in the
+/// new design, from the sidebar in the legacy one.
 void showTeachinoPage(String launchUrl) {
   scaffoldKey!.currentState!.selectContentWidget(
-    TeachinoCoursesPage(
+    TeachinoPage(
       key: UniqueKey(),
-      dataSource: teachinoDataSource(launchUrl: launchUrl),
+      signIn: () => teachinoSignInUrl(launchUrl: launchUrl),
+      registerBase: teachinoRegisterBase(),
+      openExternal: launchCheckedUri,
     ),
     Pages.teachino,
   );

@@ -59,8 +59,9 @@ final LocalDataInventory localDataInventory = LocalDataInventory([
   _pageCacheEntry('homeworkSummaryCache', 'homeworkSummary'),
   _pageCacheEntry('classRegisterCache', 'classRegisterLessons'),
   _pageCacheEntry('courseMaterialsCache', 'courseMaterials'),
-  // The student codes of the Teachino courses: a credential the register
-  // hands out again, so kept like a cache and never while saving is off.
+  // The student codes of the Teachino courses that the native Teachino pages
+  // kept (until December 2026). Nothing writes them any more; they still go
+  // with the account's data on devices that have them.
   LocalDataEntry(
     id: 'teachinoStudentCodes',
     category: LocalDataCategory.appOwnedCache,
@@ -70,12 +71,8 @@ final LocalDataInventory localDataInventory = LocalDataInventory([
       LocalDataTrigger.stopSaving,
     },
     gatedByNoDataSaving: true,
-    deleteFor: (account) async {
-      if (_teachino?.session.scope == account.scope) {
-        _teachino?.repository.clear();
-      }
-      await secureStorage.delete(key: teachinoStudentCodesKey(account.scope));
-    },
+    deleteFor: (account) =>
+        secureStorage.delete(key: teachinoStudentCodesKey(account.scope)),
   ),
   // What the user entered or wrote: deleted with the account and when data is
   // deleted, but not when saving of data is turned off. The key of versions

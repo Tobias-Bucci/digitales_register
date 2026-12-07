@@ -8,6 +8,7 @@ import 'package:dr/data.dart';
 import 'package:dr/middleware/middleware.dart';
 import 'package:dr/serializers.dart';
 import 'package:dr/settings_persistence_service.dart';
+import 'package:dr/teachino/teachino_web_data.dart';
 import 'package:dr/wrapper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -205,6 +206,36 @@ void main() {
         ..loginState.loggedIn = true);
       expect(switchedAccountName(('https://example.org', 'b'), signedIn), 'a');
     });
+  });
+
+  test('switching account and signing out wipe the Teachino web session',
+      () async {
+    var wipes = 0;
+    teachinoWebDataClearOverride = ({controller}) async => wipes++;
+    addTearDown(() => teachinoWebDataClearOverride = null);
+    wrapper = AccountWrapper();
+    final store = createStore(withMiddleware: true);
+    addTearDown(store.dispose);
+    Future<void> signIn(String user) =>
+        store.actions.loginActions.login(LoginPayload((b) => b
+          ..user = user
+          ..pass = 'password-$user'
+          ..url = 'https://example.org'
+          ..fromStorage = false));
+    await signIn('a');
+    await store.actions.loginActions.addAccount();
+    await signIn('b');
+    final beforeSwitch = wipes;
+
+    await store.actions.loginActions.selectAccount(0);
+    expect(store.state.loginState.username, 'a');
+    expect(wipes, greaterThan(beforeSwitch));
+
+    final beforeLogout = wipes;
+    await store.actions.loginActions.logout(LogoutPayload((b) => b
+      ..hard = true
+      ..forced = false));
+    expect(wipes, greaterThan(beforeLogout));
   });
 
   test('a real demo login remains selectable without automatic startup sign-in',

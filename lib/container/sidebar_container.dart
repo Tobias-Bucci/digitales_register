@@ -22,6 +22,7 @@ import 'package:dr/actions/app_actions.dart';
 import 'package:dr/actions/login_actions.dart';
 import 'package:dr/app_state.dart';
 import 'package:dr/container/exam_calendar_container.dart';
+import 'package:dr/container/extras_page_container.dart';
 import 'package:dr/diagnostics_service.dart';
 import 'package:dr/main.dart';
 import 'package:dr/middleware/middleware.dart';
@@ -93,6 +94,9 @@ class SidebarContainer extends StatelessWidget {
           showClassRegister: showClassRegisterPage,
           showCourseMaterials: showCourseMaterialsPage,
           showHomeworkSummary: showHomeworkSummaryPage,
+          showTeachino: state.teachinoLaunchUrl == null
+              ? null
+              : () => showTeachinoPage(state.teachinoLaunchUrl!),
           showCertificate: actions.routingActions.showCertificate.call,
           showGrades: actions.routingActions.showGrades.call,
           showMessages: actions.routingActions.showMessages.call,
@@ -123,7 +127,9 @@ class SidebarContainer extends StatelessWidget {
             ..drawerInitiallyFullyExpanded =
                 state.settingsState.drawerFullyExpanded
             ..otherAccounts = state.loginState.otherAccounts.toBuilder()
-            ..passwordSavingEnabled = !state.settingsState.noPasswordSaving,
+            ..passwordSavingEnabled = !state.settingsState.noPasswordSaving
+            ..teachinoLaunchUrl =
+                teachinoSupported ? state.config?.teachinoLaunchUrl : null,
         );
       },
     );
@@ -138,6 +144,9 @@ abstract class SidebarViewModel
   bool get drawerInitiallyFullyExpanded;
   bool get passwordSavingEnabled;
   BuiltList<String> get otherAccounts;
+
+  /// The link that opens Teachino for the school; null hides its entry.
+  String? get teachinoLaunchUrl;
 
   factory SidebarViewModel([void Function(SidebarViewModelBuilder)? updates]) =
       _$SidebarViewModel;

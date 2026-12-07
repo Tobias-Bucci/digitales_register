@@ -60,6 +60,8 @@ Future<void> _logout(
   if (action.payload.hard && !action.payload.sessionLost) {
     await schoolNotificationOperation(schoolNotifications.deactivate);
   }
+  // The Teachino session of the web view belongs to the account.
+  await _clearTeachinoWebSession();
   if (action.payload.hard &&
       api.state.loginState.loggedIn &&
       api.state.loginState.username != null) {
@@ -603,6 +605,7 @@ Future<void> _switchAccountSession(
   );
   wrapper.onLogout = null;
   wrapper.logout(hard: true);
+  await _clearTeachinoWebSession();
   appClock.setDemoMode(false);
   await api.actions.mountAppState(_emptyAppStateKeepingSettings(api.state));
   if (explicitSelection) {

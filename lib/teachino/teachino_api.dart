@@ -15,28 +15,22 @@
 // You should have received a copy of the GNU General Public License
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
-// The requests of the Teachino integration, as the web client makes them.
+// The requests of the Teachino sign-in, as the web client makes them.
 //
-// Redirects are never followed: the tokens are read from their Location
-// header, and a token is only ever sent to Teachino's own hosts. The errors
-// carry the step and the HTTP status only, never an address, a header or a
-// body, since all of them may hold tokens or codes.
+// The app only signs in: it asks the register for a one-time code and hands
+// the address with that code to the web view (or the browser), where
+// Teachino's own website takes over. Redirects are never followed by the
+// app; the code is only sent to Teachino's API over HTTPS. The errors carry
+// the step and the HTTP status only, never an address, a header or a body,
+// since all of them may hold codes.
 
 import 'package:dio/dio.dart';
-import 'package:dr/teachino/teachino_models.dart';
 import 'package:dr/teachino/teachino_parsing.dart';
 
-/// A step of the sign-in or a query, for errors.
+/// A step of the sign-in, for errors.
 enum TeachinoStep {
   launch,
   registerCode,
-  courses,
-  courseSwitch,
-  loginToken,
-  studentCode,
-  course,
-  folders,
-  calendar,
 }
 
 /// Something went wrong with Teachino. [toString] names only the kind, the
@@ -75,8 +69,7 @@ final class TeachinoRegisterException extends TeachinoException {
   String toString() => 'TeachinoRegisterException';
 }
 
-/// Teachino refused a token, code or session (HTTP 401 or 403, or a GraphQL
-/// error that says so).
+/// Teachino refused the launch link (HTTP 401 or 403).
 final class TeachinoAuthException extends TeachinoException {
   const TeachinoAuthException(super.step, {this.statusCode});
 
@@ -105,30 +98,7 @@ typedef TeachinoRegisterCodeRequest = Future<Object?> Function(
   TeachinoRegisterLogin login,
 );
 
-const _graphQlHeaders = <String, String>{
-  // What the web client sends; Teachino may check them.
-  'Origin': 'https://$teachinoAppHost',
-  'Referer': 'https://$teachinoAppHost/',
-};
-
-const _courseQuery = r'''
-query Course($params: PublicSessionInput!) { publicCourse(accessCodeInput: $params) { id name studentAiRestricted shortName backgroundColor foregroundColor __typename } publicCourseFeatures(accessCodeInput: $params) { key __typename } }''';
-
-const _foldersQuery = r'''
-query CourseFolders($params: PublicIdInput!) { publicCourseFolders(publicCourseIdInput: $params) { id folder { id name usage __typename } courseId materialCount courseMaterials { id courseId courseVisibility studentEditableUntil courseVisibleAt dates material { id name icon position contentStatistics { fileCount imageCount linkCount noteCount interactiveAssignmentCount __typename } __typename } __typename } __typename } }''';
-
-const _calendarQuery = r'''
-query PublicCalendarDaysQuery($params: PublicCalendarDaysInput!) { publicCourseCalendarDays(publicCalendarDaysInput: $params) { id day periodCourse { id name shortName __typename } calendarEvents { ... on CalendarNote { id note __typename } ... on ItemInstance { id item { id icon name contentStatistics { imageCount fileCount interactiveAssignmentCount linkCount noteCount __typename } __typename } __typename } __typename } __typename } }''';
-
-/// The GraphQL error codes that mean the session is not (or no longer)
-/// accepted. Other errors are not taken as a reason to sign in again.
-const _authErrorCodes = {'UNAUTHENTICATED', 'FORBIDDEN', 'UNAUTHORIZED'};
-
-String _day(DateTime date) => '${date.year.toString().padLeft(4, '0')}-'
-    '${date.month.toString().padLeft(2, '0')}-'
-    '${date.day.toString().padLeft(2, '0')}';
-
-/// The requests to Teachino, and step 2 through the register.
+/// The sign-in to Teachino through the register.
 class TeachinoApi {
   TeachinoApi({
     required Dio dio,
@@ -164,15 +134,6 @@ class TeachinoApi {
         responseType: ResponseType.plain,
       );
 
-  Options get _json => Options(
-        followRedirects: false,
-        maxRedirects: 0,
-        validateStatus: (_) => true,
-        contentType: Headers.jsonContentType,
-        responseType: ResponseType.json,
-        headers: _graphQlHeaders,
-      );
-
   Future<Response<T>> _send<T>(
     TeachinoStep step,
     Future<Response<T>> Function() request,
@@ -180,7 +141,7 @@ class TeachinoApi {
     try {
       return await request();
     } on DioException catch (error) {
-      // Its message and request options hold the address with the token.
+      // Its message and request options hold the address.
       throw TeachinoNetworkException(
         step,
         isTimeout: error.type == DioExceptionType.connectionTimeout ||
@@ -205,15 +166,18 @@ class TeachinoApi {
     throw TeachinoUnexpectedResponseException(step, statusCode: status);
   }
 
-  /// Steps 1 to 3: from the [launchUrl] of the register page to the courses
-  /// of the student and their token.
-  Future<TeachinoLaunch> launch(Uri launchUrl, {required DateTime now}) async {
+  /// Steps 1 and 2: from the [launchUrl] of the register page to the
+  /// one-time address on Teachino's API that signs the student in.
+  ///
+  /// Opened in a web view or browser, the address redirects to Teachino's web
+  /// app with the student's courses. It holds a one-time code in its query,
+  /// as in Teachino's own flow: never log or show it.
+  Future<Uri> signInUrl(Uri launchUrl) async {
     if (!isTeachinoUri(launchUrl, teachinoApiHost)) {
       throw const TeachinoNotAvailableException();
     }
     final login = await resolveLaunchLink(launchUrl);
-    final codeUrl = await generateCode(login);
-    return openCodeRedirect(codeUrl, now: now);
+    return generateCode(login);
   }
 
   /// Step 1: where the launch link sends the user to sign in at the register.
@@ -236,154 +200,5 @@ class TeachinoApi {
     return parseOAuthCodeResponse(answer) ??
         (throw const TeachinoUnexpectedResponseException(
             TeachinoStep.registerCode));
-  }
-
-  /// Step 3: the code becomes the token and the list of courses.
-  Future<TeachinoLaunch> openCodeRedirect(
-    Uri codeUrl, {
-    required DateTime now,
-  }) async {
-    const step = TeachinoStep.courses;
-    if (!isTeachinoUri(codeUrl, teachinoApiHost)) {
-      throw const TeachinoUnexpectedResponseException(step);
-    }
-    final response = await _send(
-        step, () => _dio.getUri<Object?>(codeUrl, options: _noRedirects));
-    final location = _redirect(codeUrl, response);
-    final launch =
-        location == null ? null : parseCoursesRedirect(location, now: now);
-    return launch ?? _unexpected(step, response);
-  }
-
-  /// Step 4: a short-lived login token for [course].
-  Future<TeachinoCourseSwitch> switchCourse(
-    TeachinoLaunch launch,
-    TeachinoCourseRef course,
-  ) async {
-    const step = TeachinoStep.courseSwitch;
-    final uri = teachinoSwitchUri(launch, course);
-    final response = await _send(
-        step, () => _dio.getUri<Object?>(uri, options: _noRedirects));
-    final location = _redirect(uri, response);
-    final result = location == null ? null : parseSwitchRedirect(location);
-    return result ?? _unexpected(step, response);
-  }
-
-  Future<TeachinoStudentSession> _studentLogin(
-    TeachinoStep step,
-    String path,
-    Map<String, String> body,
-  ) async {
-    final uri = Uri.https(teachinoApiHost, path);
-    final response = await _send(
-        step, () => _dio.postUri<Object?>(uri, data: body, options: _json));
-    final status = response.statusCode ?? 0;
-    if (status == 400 || status == 401 || status == 403 || status == 404) {
-      // A token or code Teachino does not (or no longer) accept.
-      throw TeachinoAuthException(step, statusCode: status);
-    }
-    if (status < 200 || status >= 300) _unexpected(step, response);
-    return TeachinoStudentSession.fromJson(response.data) ??
-        (throw TeachinoUnexpectedResponseException(step, statusCode: status));
-  }
-
-  /// Step 5: signs in to the course with the login token of step 4.
-  Future<TeachinoStudentSession> loginWithToken(String loginToken) =>
-      _studentLogin(TeachinoStep.loginToken, '/course-student/login-token',
-          {'token': loginToken});
-
-  /// Signs in to a course again with the student code of an earlier step 5.
-  Future<TeachinoStudentSession> loginWithStudentCode(String studentCode) =>
-      _studentLogin(TeachinoStep.studentCode, '/course-student/login',
-          {'code': studentCode});
-
-  /// Runs a GraphQL [query] and returns its `data`.
-  Future<Map<dynamic, dynamic>> _query(
-    TeachinoStep step, {
-    required String operationName,
-    required String query,
-    required Map<String, Object?> params,
-  }) async {
-    final uri = Uri.https(teachinoApiHost, '/graphql');
-    final response = await _send(
-      step,
-      () => _dio.postUri<Object?>(
-        uri,
-        data: <String, Object?>{
-          'operationName': operationName,
-          'query': query,
-          'variables': {'params': params},
-        },
-        options: _json,
-      ),
-    );
-    final status = response.statusCode ?? 0;
-    if (status < 200 || status >= 300) _unexpected(step, response);
-    final body = response.data;
-    if (body is! Map) {
-      throw TeachinoUnexpectedResponseException(step, statusCode: status);
-    }
-    final errors = body['errors'];
-    if (errors is List && errors.isNotEmpty) {
-      final codes = {
-        for (final error in errors)
-          if (error is Map && error['extensions'] is Map)
-            (error['extensions'] as Map)['code']?.toString().toUpperCase(),
-      };
-      if (codes.any(_authErrorCodes.contains)) {
-        throw TeachinoAuthException(step, statusCode: status);
-      }
-    }
-    final data = body['data'];
-    if (data is! Map) {
-      throw TeachinoUnexpectedResponseException(step, statusCode: status);
-    }
-    return data;
-  }
-
-  Map<String, Object?> _session(TeachinoStudentSession session) => {
-        'code': session.courseAccessCode,
-        'sessionId': session.sessionId,
-      };
-
-  /// Query `Course`. A session that finds no course is taken as refused.
-  Future<TeachinoCourse> fetchCourse(TeachinoStudentSession session) async {
-    const step = TeachinoStep.course;
-    final data = await _query(
-      step,
-      operationName: 'Course',
-      query: _courseQuery,
-      params: _session(session),
-    );
-    return TeachinoCourse.fromQueryData(data) ??
-        (throw const TeachinoAuthException(step));
-  }
-
-  /// Query `CourseFolders`.
-  Future<List<TeachinoFolder>> fetchFolders(
-    TeachinoStudentSession session,
-  ) async {
-    final data = await _query(
-      TeachinoStep.folders,
-      operationName: 'CourseFolders',
-      query: _foldersQuery,
-      params: {..._session(session), 'id': session.courseId},
-    );
-    return TeachinoFolder.listFromQueryData(data);
-  }
-
-  /// Query `PublicCalendarDaysQuery` for the days [from] to [to].
-  Future<List<TeachinoCalendarDay>> fetchCalendarDays(
-    TeachinoStudentSession session, {
-    required DateTime from,
-    required DateTime to,
-  }) async {
-    final data = await _query(
-      TeachinoStep.calendar,
-      operationName: 'PublicCalendarDaysQuery',
-      query: _calendarQuery,
-      params: {..._session(session), 'fromDay': _day(from), 'toDay': _day(to)},
-    );
-    return TeachinoCalendarDay.listFromQueryData(data);
   }
 }

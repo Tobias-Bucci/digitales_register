@@ -1,2 +1,3 @@
+"NSCameraUsageDescription" = "Nimm ein Foto auf, um es in Teachino hochzuladen.";
 "NSFaceIDUsageDescription" = "Biometrie wird verwendet, um die App sicher zu entsperren.";
 "NSPhotoLibraryUsageDescription" = "Wähle ein Foto aus deiner Mediathek als Profilbild für das Register.";
