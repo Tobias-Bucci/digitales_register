@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "lib/demo.dart": {
-    "mtime": 1795804435.16696,
-    "seen": 1795806071.5556045,
-    "ast_hash": "d0db8ee895d943b7f5da1d1ccab36d56",
+    "mtime": 1796667129.970308,
+    "seen": 1796667203.7597423,
+    "ast_hash": "5805e085434fb01fa6284925db62e46f",
     "semantic_hash": ""
   },
   "lib/desktop.dart": {
@@ -3996,15 +3996,15 @@
     "semantic_hash": ""
   },
   "test/server_notifications/school_notification_icon_test.dart": {
-    "mtime": 1795120769.4264474,
-    "seen": 1795806071.555957,
-    "ast_hash": "28091766c6ac07d76c3574b40b625774",
+    "mtime": 1796667129.9718451,
+    "seen": 1796667203.7605448,
+    "ast_hash": "905d5a544155676f63a4006005b558b9",
     "semantic_hash": ""
   },
   "test/server_notifications/school_notification_grade_test.dart": {
-    "mtime": 1795120769.425441,
-    "seen": 1795806071.555956,
-    "ast_hash": "a02e73fe5b2b0c5e37708d1b5f03c4ba",
+    "mtime": 1796667129.9718451,
+    "seen": 1796667203.7605424,
+    "ast_hash": "cd71f648c5e8a700eaa4ccb6d3f2cf84",
     "semantic_hash": ""
   },
   "lib/grades/grade_notation.dart": {
@@ -4014,15 +4014,15 @@
     "semantic_hash": ""
   },
   "lib/school_notification_grade.dart": {
-    "mtime": 1795120740.5956678,
-    "seen": 1795806071.5556839,
-    "ast_hash": "0766e8b4eecdc2feb862c261afe29948",
+    "mtime": 1796667129.9708402,
+    "seen": 1796667203.759914,
+    "ast_hash": "a9e3f47a4868129651a9e893b8e9d7b0",
     "semantic_hash": ""
   },
   "test/ui/dashboard/grade_banner_text_test.dart": {
-    "mtime": 1796410786.3670087,
-    "seen": 1796410832.2410178,
-    "ast_hash": "43676581f62cbb30442b145f3c737f37",
+    "mtime": 1796667129.9728513,
+    "seen": 1796667203.760664,
+    "ast_hash": "a3221591c7716d3398a8256f55d4979a",
     "semantic_hash": ""
   },
   "lib/school_search.dart": {

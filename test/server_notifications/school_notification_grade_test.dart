@@ -88,6 +88,65 @@ void main() {
       );
     });
 
+    // What a real register sends: no quotes, but the wording, subject, kind
+    // and grade separated by middle dots. Seen on a real account, where every
+    // new-grade entry got the generic icon and a neutral banner.
+    test('reads the register\'s own format, separated by middle dots', () {
+      expect(_parse('Neue Bewertung · D · Monatstext · 7/8'),
+          ('D', 'Monatstext', '7/8', 750));
+      expect(_parse('Neue Bewertung · Mathematik · Schularbeit · 4'),
+          ('Mathematik', 'Schularbeit', '4', 400));
+    });
+
+    test('the dotted format in any language and with any bullet', () {
+      for (final (text, expected) in [
+        (
+          'Nuova valutazione · Matematica · Verifica scritta · 5½',
+          ('Matematica', 'Verifica scritta', '5½', 550)
+        ),
+        ('New assessment • English • Test • 8', ('English', 'Test', '8', 800)),
+        ('Neue Bewertung ∙ Physik ∙ Test ∙ 8-', ('Physik', 'Test', '8-', 775)),
+        ('Neue Bewertung ⋅ Physik ⋅ Test ⋅ 8+', ('Physik', 'Test', '8+', 825)),
+        (
+          'Neue Bewertung&nbsp;&middot; Deutsch &middot; Test &middot; 6',
+          ('Deutsch', 'Test', '6', 600)
+        ),
+        (
+          '  Neue   Bewertung ·  Deutsch\n· Test   ·  7 ½ ',
+          ('Deutsch', 'Test', '7 ½', 750)
+        ),
+        (
+          'Neue Bewertung · Deutsch · Test · Teil 2 · 6/7',
+          ('Deutsch', 'Test Teil 2', '6/7', 650)
+        ),
+        (
+          'Neue Bewertung · Religion · Mündlich · gut',
+          ('Religion', 'Mündlich', 'gut', null)
+        ),
+      ]) {
+        expect(_parse(text), expected, reason: text);
+      }
+    });
+
+    test('the dotted format needs wording, subject, kind and grade', () {
+      for (final text in [
+        'Neue Bewertung · Deutsch · 8',
+        'Deutsch · 8',
+        'Neue Bewertung · Deutsch · Test · ',
+        'Neue Bewertung · Deutsch · Test · sehr gut',
+        'Neue Bewertung · Deutsch · Test · abgegeben am 3.4.',
+      ]) {
+        expect(parseSchoolNotificationGrade(text), isNull, reason: text);
+      }
+    });
+
+    test('quoted parts win over dots', () {
+      expect(_parse('Neue Bewertung · "Deutsch" "Test" "9"'),
+          ('Deutsch', 'Test', '9', 900));
+      // A quoted text without a usable grade is not read a second way.
+      expect(_parse('Neue Bewertung · "Deutsch" · "Test" · ""'), isNull);
+    });
+
     test('with more than three parts, the last one is the grade', () {
       expect(_parse('Neue Bewertung "Deutsch" "Test" "Teil 2" "6/7"'),
           ('Deutsch', 'Test Teil 2', '6/7', 650));
@@ -148,6 +207,15 @@ void main() {
         expect(parseSchoolNotificationGrade('"Fach" "Test" "$value"')?.display,
             display);
       }
+    });
+
+    test('reads the dotted title of a real entry', () {
+      expect(
+        schoolNotificationGradeOf(
+                entry('grade', 'Neue Bewertung · D · Monatstext · 7/8'))
+            ?.hundredths,
+        750,
+      );
     });
 
     test('takes the title, else the second line', () {

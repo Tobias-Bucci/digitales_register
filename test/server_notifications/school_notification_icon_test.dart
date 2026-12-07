@@ -149,6 +149,25 @@ void main() {
       });
     }
 
+    // A real register separates with middle dots; before, such an entry always
+    // got the generic grades icon on a neutral tile.
+    testWidgets('of a real entry, its grade in the colour of the grade',
+        (tester) async {
+      await _pumpIcon(
+        tester,
+        SchoolNotificationIcon.of(buildNotification(
+          type: 'grade',
+          title: 'Neue Bewertung · D · Monatstext · 4',
+        )),
+      );
+      final scheme =
+          Theme.of(tester.element(find.byType(SchoolNotificationIcon)))
+              .colorScheme;
+      expect(_inIcon(find.text('4')), findsOneWidget);
+      expect(_inIcon(find.byIcon(Icons.auto_graph_rounded)), findsNothing);
+      expect(_tileColor(tester), gradeBadgeColors(scheme, 400)!.$2);
+    });
+
     testWidgets('stays decorative for screen readers', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpIcon(

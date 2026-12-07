@@ -21,9 +21,10 @@ import 'package:html/parser.dart' as html;
 
 /// The grade a new-grade entry of the school's feed announces (#153).
 ///
-/// The register writes these entries as its wording followed by three quoted
-/// parts, such as `Neue Bewertung "Mathematik" "Schularbeit" "7½"`: the
-/// subject, the kind of grade and the grade.
+/// A real register writes these entries as its wording, subject, kind of grade
+/// and grade separated by middle dots, such as
+/// `Neue Bewertung · Mathematik · Schularbeit · 7½`. The quoted form
+/// `Neue Bewertung "Mathematik" "Schularbeit" "7½"` is read as well.
 class SchoolNotificationGrade {
   const SchoolNotificationGrade({
     required this.subject,
@@ -60,19 +61,34 @@ final _dashes = RegExp('[−–]');
 /// The longest grade that is shown as written when the app cannot read it.
 const _maxUnreadableLength = 4;
 
-/// The grade of the feed text [text], or null when it has fewer than three
-/// quoted parts or no usable grade. The wording around the quotes is ignored,
-/// so it does not matter which language the school writes in. With more than
-/// three parts, the first is the subject, the last the grade and the others
-/// the kind.
+/// The middle dots and bullets between the parts of the register's own form.
+/// Not hyphens or dashes: those belong to grades such as 8-.
+final _separators = RegExp('[·•∙⋅]');
+
+String _clean(String part) => part.replaceAll(_whitespace, ' ').trim();
+
+/// The grade of the feed text [text], or null when it has no usable grade.
+///
+/// With at least three quoted parts, those are read: the first is the
+/// subject, the last the grade and the others the kind, and the wording
+/// around the quotes is ignored. Otherwise the text is split at middle dots;
+/// with at least four parts, the first is the wording, the second the subject,
+/// the last the grade and the others the kind. The wording is never matched,
+/// so it does not matter which language the school writes in.
 SchoolNotificationGrade? parseSchoolNotificationGrade(String? text) {
   if (text == null || text.trim().isEmpty) return null;
   final decoded = text.contains('&') ? html.parseFragment(text).text! : text;
-  final parts = [
-    for (final match in _quoted.allMatches(decoded))
-      match.group(1)!.replaceAll(_whitespace, ' ').trim(),
+  final quoted = [
+    for (final match in _quoted.allMatches(decoded)) _clean(match.group(1)!),
   ];
-  if (parts.length < 3) return null;
+  if (quoted.length >= 3) return _gradeOf(quoted);
+  final separated = decoded.split(_separators).map(_clean).toList();
+  if (separated.length >= 4) return _gradeOf(separated.sublist(1));
+  return null;
+}
+
+/// The grade of [parts]: subject, kind (one or more parts) and grade.
+SchoolNotificationGrade? _gradeOf(List<String> parts) {
   final grade = parts.last;
   if (grade.isEmpty) return null;
   final hundredths = tryParseFormattedGrade(grade

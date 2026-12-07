@@ -26,6 +26,9 @@ final _sent = UtcDateTime(2026, 10, 20, 8, 12);
 const _eight = 'Neue Bewertung "Mathematik" "Schularbeit" "8"';
 const _four = 'Neue Bewertung "Latein" "Test" "4"';
 
+/// The title of a real register's entry, which separates with middle dots.
+const _real = 'Neue Bewertung · D · Monatstext · 7/8';
+
 /// The dashboard of a signed-in account. Without [updates] it has no grades
 /// and no grade on the dashboard: only the feed entries know the grade.
 AppState _state(List<Notification> notifications,
@@ -133,6 +136,17 @@ void main() {
       expect((event.averageBefore, event.averageAfter), (null, null));
       expect(event.detail, isNull);
       expect(event.time, _sent);
+    });
+
+    // Before, this entry fell back to the plain event (generic icon, neutral)
+    // until a reload happened to load the grade behind its objectId.
+    test('the register\'s dotted title, with no grade loaded', () {
+      final event = dashboardEvents(_state([_grade(_real)])).single;
+      expect(event.subject, 'D');
+      expect(event.description, 'Monatstext');
+      expect(event.gradeText, '7/8');
+      expect(event.gradeHundredths, 750);
+      expect(event.detail, isNull);
     });
 
     test('a failing grade and the notation of the grades page', () {
@@ -277,6 +291,18 @@ void main() {
       expect(
           _fill(tester), scheme.surfaceContainerHigh.withValues(alpha: 0.92));
       expect(_inBanner(find.text('4')), findsOneWidget);
+    });
+
+    testWidgets('the register\'s dotted title shows the coloured grade',
+        (tester) async {
+      await _pump(tester, _state([_grade(_real)]));
+      final scheme =
+          Theme.of(tester.element(find.byType(EventBanner))).colorScheme;
+      expect(_inBanner(find.byKey(const Key('event-banner-grade'))),
+          findsOneWidget);
+      expect(_inBanner(find.text('7/8')), findsOneWidget);
+      expect(_inBanner(find.byIcon(Icons.auto_graph_rounded)), findsNothing);
+      expect(_fill(tester), scheme.successContainer.withValues(alpha: 0.92));
     });
 
     testWidgets('an unreadable text keeps the plain entry', (tester) async {

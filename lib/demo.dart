@@ -355,9 +355,9 @@ class _DemoStore {
           'timeSent': _isoDateTime(_today()),
           'read': false,
         },
-        // New grades and an absence, as the school's feed announces them
-        // (#153): the wording, then subject, kind and grade in quotes. The
-        // objectId of a grade is the id of the grade itself.
+        // New grades and an absence, as a real school's feed announces them
+        // (#153): the wording, subject, kind and grade, separated by middle
+        // dots. The objectId of a grade is the id of the grade itself.
         <String, dynamic>{
           'id': 4002,
           'kind': 'grade',
@@ -989,10 +989,13 @@ class _DemoStore {
           'id': notification['id'] as int,
           'title': switch (notification['kind']) {
             'localMode' => _text('notificationLocalModeTitle'),
-            'grade' => '${_text('notificationGradeTitle')} '
-                '"${notification['subject']}" '
-                '"${_demoGradeTypeText(notification['gradeType'] as String, _demoLanguage)}" '
-                '"${notification['grade']}"',
+            'grade' => [
+                _text('notificationGradeTitle'),
+                notification['subject'],
+                _demoGradeTypeText(
+                    notification['gradeType'] as String, _demoLanguage),
+                notification['grade'],
+              ].join(' · '),
             'absence' => _text('notificationAbsenceTitle'),
             _ => _text('messageFallbackSubject'),
           },
