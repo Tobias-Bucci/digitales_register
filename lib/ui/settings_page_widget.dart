@@ -192,8 +192,6 @@ class SettingsPageWidget extends StatefulWidget {
 }
 
 class _SettingsPageWidgetState extends State<SettingsPageWidget> {
-  static const String _playStorePackageId = 'it.bucci.digitalesregister';
-
   late bool _translateSubjectsEnabled;
   late Future<List<CalendarSyncCalendar>> _calendarSyncCalendarsFuture;
   bool _handledSubjectNicksIntent = false;
@@ -607,9 +605,12 @@ class _SettingsPageWidgetState extends State<SettingsPageWidget> {
     }
   }
 
-  Future<void> _openPlayStoreReview() async {
-    await openPlayStoreReviews(_playStorePackageId);
-  }
+  static String _rateStoreKey(AppStore store) => switch (store) {
+        AppStore.googlePlay => 'settings.advanced.ratePlayStore',
+        AppStore.appStore => 'settings.advanced.rateAppStore',
+        AppStore.microsoftStore => 'settings.advanced.rateMicrosoftStore',
+        AppStore.flathub => 'settings.advanced.rateFlathub',
+      };
 
   String _favoriteSubjectsSummary(AppLocalizations l10n) {
     if (widget.vm.favoriteSubjects.isEmpty) {
@@ -1318,12 +1319,12 @@ class _SettingsPageWidgetState extends State<SettingsPageWidget> {
             "https://docs.google.com/forms/d/e/1FAIpQLSdvhDufKHMVh4FzAUj5FiaGUjc8ma1DbD3NkRRHdWr4eE16hg/viewform?usp=pp_url&entry.804572866=${Uri.encodeQueryComponent(appVersion)}",
           ),
         ),
-        if (isAndroidPlatform)
+        if (currentAppStore case final store?)
           ListTile(
             leading: const Icon(Icons.star_rate_outlined),
-            title: Text(l10n.text('settings.advanced.ratePlayStore')),
+            title: Text(l10n.text(_rateStoreKey(store))),
             trailing: const Icon(Icons.open_in_new),
-            onTap: _openPlayStoreReview,
+            onTap: () => openStoreReviews(store),
           ),
         ListTile(
           leading: const Icon(Icons.code),

@@ -16,7 +16,7 @@
 // along with digitales_register.  If not, see <http://www.gnu.org/licenses/>.
 
 // The fixed links of the app (feedback forms, legal pages, source code, the
-// Play Store, the contact address) open through the shared helpers of
+// app stores, the contact address) open through the shared helpers of
 // lib/external_links.dart, so a link no app can open tells the user (#146).
 
 import 'package:built_redux/built_redux.dart';
@@ -26,6 +26,7 @@ import 'package:dr/container/login_page.dart' show LoginPageViewModel;
 import 'package:dr/container/settings_page.dart';
 import 'package:dr/external_links.dart';
 import 'package:dr/i18n/app_language.dart';
+import 'package:dr/host_platform.dart';
 import 'package:dr/legal_links.dart';
 import 'package:dr/main.dart' show navigatorKey;
 import 'package:dr/middleware/middleware.dart';
@@ -53,6 +54,12 @@ const _storeApp =
     'market://details?id=it.bucci.digitalesregister&showAllReviews=true';
 const _storeWeb =
     'https://play.google.com/store/apps/details?id=it.bucci.digitalesregister';
+const _appStoreReview =
+    'https://apps.apple.com/us/app/digitales-register-s%C3%BCdtirol/id6823350366?action=write-review';
+const _microsoftStoreApp = 'ms-windows-store://review/?ProductId=9N6033B6640C';
+const _microsoftStoreWeb = 'https://apps.microsoft.com/detail/9N6033B6640C';
+const _flathub =
+    'https://flathub.org/en/apps/io.github.tobias_bucci.digitales_register';
 const _contact = 'buccitobias774@gmail.com';
 
 /// The system browser and mail app: records what it is asked to open.
@@ -84,6 +91,7 @@ class _FakeLauncher extends UrlLauncherPlatform {
 void main() {
   late _FakeLauncher browser;
   late UrlLauncherPlatform realLauncher;
+  final defaultHost = HostPlatform.debugOverride;
 
   setUp(() async {
     await bootstrapTestEnvironment();
@@ -94,6 +102,7 @@ void main() {
   tearDown(() async {
     UrlLauncherPlatform.instance = realLauncher;
     isAndroidOverride = null;
+    HostPlatform.debugOverride = defaultHost;
     await resetTestState();
   });
 
@@ -276,6 +285,80 @@ void main() {
     });
   });
 
+  group('app stores', () {
+    for (final (os, store) in [
+      (HostOperatingSystem.android, AppStore.googlePlay),
+      (HostOperatingSystem.iOS, AppStore.appStore),
+      (HostOperatingSystem.macOS, AppStore.appStore),
+      (HostOperatingSystem.windows, AppStore.microsoftStore),
+      (HostOperatingSystem.linux, AppStore.flathub),
+    ]) {
+      test('${os.name} rates the app in ${store.name}', () {
+        HostPlatform.debugOverride = os;
+        expect(currentAppStore, store);
+      });
+    }
+
+    test('the Android check of the tests wins over the host', () {
+      isAndroidOverride = () => true;
+      expect(currentAppStore, AppStore.googlePlay);
+    });
+
+    for (final (store, urls) in [
+      (AppStore.googlePlay, [_storeApp]),
+      (AppStore.appStore, [_appStoreReview]),
+      (AppStore.microsoftStore, [_microsoftStoreApp]),
+      (AppStore.flathub, [_flathub]),
+    ]) {
+      testWidgets('${store.name} opens its reviews', (tester) async {
+        await pumpHome(tester, const Scaffold());
+
+        expect(await openStoreReviews(store), isTrue);
+        await settle(tester);
+
+        expect(browser.urls, urls);
+        expect(find.text(_failed), findsNothing);
+      });
+    }
+
+    for (final (name, opens) in [
+      ('cannot open the reviews', false),
+      ('is missing', null),
+    ]) {
+      testWidgets('the Microsoft Store website opens if the Store app $name',
+          (tester) async {
+        browser.opens =
+            (url) => url.startsWith('ms-windows-store:') ? opens : true;
+        await pumpHome(tester, const Scaffold());
+
+        expect(await openStoreReviews(AppStore.microsoftStore), isTrue);
+        await settle(tester);
+
+        expect(browser.urls, [_microsoftStoreApp, _microsoftStoreWeb]);
+        expect(browser.launches.last.$2.webOnlyWindowName, '_blank');
+        expect(find.text(_failed), findsNothing);
+      });
+    }
+
+    for (final (store, urls) in [
+      (AppStore.appStore, [_appStoreReview]),
+      (AppStore.microsoftStore, [_microsoftStoreApp, _microsoftStoreWeb]),
+      (AppStore.flathub, [_flathub]),
+    ]) {
+      testWidgets('${store.name} that does not open tells the user once',
+          (tester) async {
+        browser.opens = (_) => false;
+        await pumpHome(tester, const Scaffold());
+
+        expect(await openStoreReviews(store), isFalse);
+        await settle(tester);
+
+        expect(browser.urls, urls);
+        expect(find.text(_failed), findsOneWidget);
+      });
+    }
+  });
+
   group('places', () {
     Future<void> useLargeSurface(WidgetTester tester) async {
       tester.view.physicalSize = const Size(1200, 2600);
@@ -356,6 +439,53 @@ void main() {
 
       expect(browser.urls, [_storeApp, _storeWeb]);
       expect(find.text(_failed), findsOneWidget);
+    });
+
+    // Each platform offers the store that publishes the app there, and only
+    // that one.
+    const rateLabels = {
+      AppStore.googlePlay: 'Rate on Google Play Store',
+      AppStore.appStore: 'Rate on the App Store',
+      AppStore.microsoftStore: 'Rate on the Microsoft Store',
+      AppStore.flathub: 'Rate on Flathub',
+    };
+    for (final (os, store, address) in [
+      (HostOperatingSystem.iOS, AppStore.appStore, _appStoreReview),
+      (HostOperatingSystem.macOS, AppStore.appStore, _appStoreReview),
+      (HostOperatingSystem.linux, AppStore.flathub, _flathub),
+    ]) {
+      testWidgets('the settings on ${os.name}: ${store.name} reviews',
+          (tester) async {
+        await useLargeSurface(tester);
+        HostPlatform.debugOverride = os;
+        Future<void> open() => pumpApp(tester,
+            store: englishStore(), home: SettingsPageContainer());
+        await checkLinks(tester, open, {rateLabels[store]!: address});
+
+        await open();
+        await tester.pump(const Duration(milliseconds: 500));
+        for (final other in AppStore.values.where((s) => s != store)) {
+          expect(
+              find.text(rateLabels[other]!, skipOffstage: false), findsNothing,
+              reason: other.name);
+        }
+      });
+    }
+
+    // The tests run as Windows.
+    testWidgets('the settings on Windows: Microsoft Store reviews',
+        (tester) async {
+      await useLargeSurface(tester);
+      browser.opens = (_) => false;
+      await pumpApp(tester,
+          store: englishStore(), home: SettingsPageContainer());
+
+      await tapText(tester, 'Rate on the Microsoft Store');
+
+      expect(browser.urls, [_microsoftStoreApp, _microsoftStoreWeb]);
+      expect(find.text(_failed), findsOneWidget);
+      expect(find.text('Rate on Google Play Store', skipOffstage: false),
+          findsNothing);
     });
 
     testWidgets('the login page', (tester) async {
